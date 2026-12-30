@@ -1,6 +1,6 @@
 # Diário de Treino
 
-Sistema web da comissão técnica: sessões de treino, banco de tarefas, modelo de jogo, elenco, jogos, minutagem automática (base aberta ou API-Football), periodização e relatórios. Funciona no celular.
+Sistema web da comissão técnica: sessões de treino, banco de tarefas, modelo de jogo, elenco, jogos, minutagem automática (base aberta, gratuita, e súmula rápida), periodização e relatórios. Funciona no celular.
 
 - `index.html` — o sistema inteiro (um arquivo). Publicado pelo GitHub Pages.
 - `schema.sql` — estrutura do banco no Supabase (rodar uma vez).

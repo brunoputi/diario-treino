@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 4.5 — 30/12/2026
+- **Página do atleta**: abre ao clicar no atleta (Elenco ou Minutagem). Mostra jogos, titularidades, minutos em jogo e % do possível, minutos por competição, presença e minutos de treino, carga semanal (treino + jogo), treino por categoria, lesões com dias fora e gravidade, disponibilidade, ausências, vídeos. Filtro de período, Excel e PDF.
+- **Minutagem por competição**: barras empilhadas com uma cor por competição (a principal em azul), cores também nos filtros, na tabela, na sequência dos últimos jogos e na lista de jogos. Número da camisa em destaque e nome de uso do cadastro.
+- **Importar elenco** agora funciona direto no Elenco: escolhe a data, lista quem jogou com jogos e minutos e deixa desmarcar quem não fica.
+- **Quadro do microciclo**: visual da semana com dia em relação ao jogo (MD-3, MD, MD+1), sessões com tarefas e minutos coloridos por categoria, jogo com escudos, folgas e distribuição do tempo. Impressão em A4 paisagem.
+- Ajustes: cada lista explica para que serve.
+- Removida a fonte paga (API-Football). Fica só a base aberta, gratuita, mais a súmula rápida.
+
 ## 4.4 — 30/12/2026
 - **Súmula rápida** em cada jogo: marque titulares e banco, lance substituições e expulsões (minuto + acréscimo) e os acréscimos de cada tempo; o sistema calcula os minutos de todos com acréscimos. Serve para competições que a base aberta não traz (ex.: Paranaense) e para corrigir qualquer jogo.
 

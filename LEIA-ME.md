@@ -42,15 +42,9 @@ O escudo e a cor do clube passam a valer no sistema inteiro. Nome, cor e escudo 
 
 A tela **Minutagem** e o botão **Jogos › Sincronizar jogos** buscam os jogos do time em **todas as competições** (liga, copa, continental), a partir da data escolhida, e calculam os minutos de cada atleta **com acréscimos**: relacionado, titular, entrou, não jogou, minutos e % dos minutos possíveis.
 
-Há duas fontes, escolhidas em **Ajustes › Fonte dos jogos e da minutagem**:
+A fonte é a **base aberta**: grátis, sem cadastro e sem chave. Cobre as principais ligas e copas do mundo, incluindo Paulista, Carioca, Gaúcho e Mineiro.
 
-| | Base aberta | API-Football |
-|---|---|---|
-| Custo | grátis, sem cadastro | chave própria; **o plano gratuito não cobre a temporada atual** (só temporadas antigas), então na prática exige plano pago |
-| Cobertura | principais ligas e copas | mais ligas, divisões inferiores e países |
-| Limite | — | consultas por dia conforme o plano (uma temporada inteira usa poucas: o sistema lê 20 súmulas por consulta e guarda as já lidas) |
-
-Para usar a API-Football: crie a conta no site da API-Football, copie a chave em *Account › My Access*, cole em **Ajustes**, clique em **Testar chave** (mostra o plano e as consultas do dia) e **Salvar**. Depois, em **Trabalhos › Editar dados › Buscar time**, vincule o time de novo.
+**Competição sem cobertura (ex.: Paranaense):** lance o jogo em **Jogos › Novo jogo** e use a **Súmula rápida**: marque titulares e banco, as substituições e expulsões (minuto + acréscimo) e os acréscimos de cada tempo. Os minutos de todos são calculados na hora, do mesmo jeito que na sincronização.
 
 O navegador pode bloquear o acesso direto às fontes. Para garantir, publique a função de apoio no Supabase (uma vez, ~3 min):
 1. Supabase › **Edge Functions** › *Deploy a new function* › **Via Editor**.
