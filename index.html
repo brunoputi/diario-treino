@@ -359,7 +359,7 @@ const DEF={
 const CAT_COR=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#7d8791','#3f8f8f'];
 const catCor=c=>{const i=L.categorias.indexOf(c);return CAT_COR[(i<0?L.categorias.length:i)%CAT_COR.length]};
 const MD=['','MD-6','MD-5','MD-4','MD-3','MD-2','MD-1','MD','MD+1','MD+2','MD+3'];
-const VERSAO='4.2';
+const VERSAO='4.3';
 const SCOPED=['atleta','tarefa','sessao','jogo','ciclo','lesao'];
 const ALL={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[]};
 const S={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[]};
@@ -1413,7 +1413,10 @@ function vAjustes(){
 ACT.salvaFonte=async()=>{const f=($('input[name=fnt]:checked')||{}).value||'aberta';const k=$('#afk').value.trim();if(f==='apif'&&!k)return toast('Cole a chave da API-Football.');try{await salvarL(Object.assign({},L,{fonte:f,afKey:k}));toast(f==='apif'?'Fonte: API-Football. Vincule o time de novo em Trabalhos.':'Fonte: base aberta.')}catch(e){toast('Erro: '+e.message)}};
 ACT.testaAF=async()=>{const st=$('#afst');const k=$('#afk').value.trim();if(!k)return toast('Cole a chave primeiro.');const ant=L.afKey;L.afKey=k;st.textContent='Testando…';
  try{const j=await AF.get('/status');const r=Array.isArray(j.response)?j.response[0]:j.response;const pl=r&&r.subscription&&r.subscription.plan||'?';const q=r&&r.requests||{};
-  st.innerHTML=`<span class="st ok">Chave válida</span> Plano <b>${esc(pl)}</b> · ${q.current??'?'} de ${q.limit_day??'?'} consultas usadas hoje.${/free/i.test(pl)?' <b style="color:var(--bad)">O plano gratuito não cobre a temporada atual</b>: só serve para temporadas antigas.':''}`}
+  st.innerHTML=`<span class="st ok">Chave válida</span> Plano <b>${esc(pl)}</b> · ${q.current??'?'} de ${q.limit_day??'?'} consultas usadas hoje.${/free/i.test(pl)?' <b style="color:var(--bad)">O plano gratuito não cobre a temporada atual</b>: só serve para temporadas antigas.':''}`;
+  try{const lg=await AF.get('/leagues?country=Brazil');const est=(lg.response||[]).filter(x=>x.league&&/paranaense|paulista|carioca|mineiro|ga[uú]cho|catarinense|baiano|pernambucano|cearense|goiano|paraense|potiguar|alagoano|sergipano|capixaba|brasiliense|maranhense|piauiense|amazonense|matogrossense|sul-mato|tocantinense|rondoniense|acreano|roraimense|amapaense|paraibano/i.test(x.league.name)&&!/u\d\d|sub|2|3|b2|a2|a3|copa|women|feminino/i.test(x.league.name));
+   const linha=x=>{const ss=(x.seasons||[]).filter(s=>s.coverage);const s=ss.sort((a,b)=>b.year-a.year)[0]||{};const fx=(s.coverage||{}).fixtures||{};const ok=fx.lineups&&fx.events;return `<span class="tag" style="color:var(--ink)"><i style="background:${ok?'var(--ok)':'var(--bad)'}"></i>${esc(x.league.name)} ${s.year||''}${ok?'':' · sem escalação'}</span>`};
+   if(est.length)st.innerHTML+=`<div style="margin-top:8px"><div class="muted sm" style="margin-bottom:4px">Estaduais na API-Football (verde = tem escalação e eventos, dá para minutar):</div><div class="row" style="gap:6px 14px">${est.map(linha).join('')}</div></div>`}catch(e2){}}
  catch(e){st.innerHTML=`<span class="st no">${esc(e.message)}</span>`}finally{L.afKey=ant}};
 document.addEventListener('change',e=>{if(e.target.id==='rotck'||e.target.id==='rrot'){ROT=e.target.checked;LS.set('dt_rot',ROT);go()}});
 const salvarL=async o=>{o.id='config';await DB.save('config',o);L=o;aplicarTime()};

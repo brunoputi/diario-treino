@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 4.3 — 30/12/2026
+- "Testar chave" da API-Football agora lista os campeonatos estaduais cobertos e indica quais têm escalação e eventos (os que dão para minutar). Jogos dos estaduais entram junto na sincronização, como as demais competições do time.
+
 ## 4.2 — 30/12/2026
 - **API-Football** como fonte de jogos e minutagem (chave em Ajustes, botão "Testar chave" com plano e consultas do dia). Súmulas lidas em lotes de 20 e guardadas, para gastar poucas consultas. A base aberta gratuita continua como alternativa.
 - **Rótulos de dados** nos gráficos (valor na ponta das barras, total no topo das colunas empilhadas e valor de cada faixa quando cabe) e **botão "Tabela"** em todo gráfico. No relatório: opções "Rótulos de dados" e "Tabela abaixo de cada gráfico", que também saem no PDF.
