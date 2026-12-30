@@ -35,23 +35,29 @@ Tempo total: ~30 minutos.
 
 ## 3. Definir o trabalho (time, treinador, escudo, cores)
 
-No sistema: **Trabalhos › Editar dados** (ou toque no escudo no alto do menu) → informe o treinador, a comissão e use **Buscar time no ESPN** → digite o nome (ex.: "Athletico") → escolha a equipe certa. A linha abaixo do nome separa profissional, sub-20 e feminino.
+No sistema: **Trabalhos › Editar dados** (ou toque no escudo no alto do menu) → informe o treinador, a comissão e use **Buscar time** → digite o nome (ex.: "Athletico") → escolha a equipe certa. A linha abaixo do nome separa profissional, sub-20 e feminino.
 O escudo e a cor do clube passam a valer no sistema inteiro. Nome, cor e escudo podem ser ajustados à mão na mesma tela.
 
-## 4. Minutagem pelo ESPN (função de apoio)
+## 4. Fonte dos jogos e da minutagem
 
-A tela **Minutagem** busca no ESPN os jogos de qualquer time, em **todas as competições** (liga, copa, continental), a partir da data escolhida, e calcula os minutos de cada atleta: relacionado, titular, entrou, não jogou, minutos e % dos minutos possíveis, separados por competição. Também mostra a sequência dos últimos jogos.
+A tela **Minutagem** e o botão **Jogos › Sincronizar jogos** buscam os jogos do time em **todas as competições** (liga, copa, continental), a partir da data escolhida, e calculam os minutos de cada atleta **com acréscimos**: relacionado, titular, entrou, não jogou, minutos e % dos minutos possíveis.
 
-- **Seu time:** o botão **"Salvar jogos e elenco no sistema"** grava os jogos em *Jogos* (com placar e minutagem) e cadastra no *Elenco* os atletas que ainda não estão lá, ligados ao ID do ESPN. Pode clicar de novo a cada rodada: atualiza sem duplicar. Jogos lançados à mão não são alterados.
-- **Outro time (adversário, observação):** "Trocar time" → a análise aparece na tela, sem gravar nada.
+Há duas fontes, escolhidas em **Ajustes › Fonte dos jogos e da minutagem**:
 
-O navegador pode bloquear o acesso direto ao ESPN. Para garantir, publique a função de apoio (uma vez, ~3 min):
+| | Base aberta | API-Football |
+|---|---|---|
+| Custo | grátis, sem cadastro | chave própria; **o plano gratuito não cobre a temporada atual** (só temporadas antigas), então na prática exige plano pago |
+| Cobertura | principais ligas e copas | mais ligas, divisões inferiores e países |
+| Limite | — | consultas por dia conforme o plano (uma temporada inteira usa poucas: o sistema lê 20 súmulas por consulta e guarda as já lidas) |
+
+Para usar a API-Football: crie a conta no site da API-Football, copie a chave em *Account › My Access*, cole em **Ajustes**, clique em **Testar chave** (mostra o plano e as consultas do dia) e **Salvar**. Depois, em **Trabalhos › Editar dados › Buscar time**, vincule o time de novo.
+
+O navegador pode bloquear o acesso direto às fontes. Para garantir, publique a função de apoio no Supabase (uma vez, ~3 min):
 1. Supabase › **Edge Functions** › *Deploy a new function* › **Via Editor**.
-2. Nome: `espn` (exatamente assim).
-3. Apague o código de exemplo, cole o conteúdo de `supabase/functions/espn/index.ts` › **Deploy**.
-O sistema tenta o acesso direto primeiro e usa a função automaticamente se precisar. No plano gratuito, as Edge Functions entram na cota mensal de chamadas, que é muito maior que o uso de uma comissão técnica.
+2. Nome: `dados` (exatamente assim).
+3. Apague o código de exemplo, cole o conteúdo de `supabase/functions/dados/index.ts` › **Deploy**.
 
-**Limites da fonte:** os dados são do ESPN (cobertura ampla de ligas e copas; estaduais e categorias de base podem faltar). Os minutos estão em base 90′ (acréscimos não contam), calculados pelas substituições e expulsões da súmula do ESPN. Se o ESPN não tiver a escalação de um jogo, ele aparece na contagem como "sem escalação".
+**Como os minutos são contados:** pela escalação e pelas substituições e expulsões da súmula, com a duração real de cada tempo. Quando a súmula não marca o fim do tempo, o acréscimo é estimado pelo último lance registrado (o sistema avisa quantos jogos ficaram estimados).
 
 ## 5. Evitar a pausa do plano gratuito
 
@@ -71,7 +77,7 @@ Abra o endereço no Safari/Chrome → *Compartilhar › Adicionar à Tela de In�
 
 ## Uso no dia a dia (fluxo recomendado)
 
-1. **Trabalhos** → time (ESPN), treinador e comissão. **Modelo de jogo** → monte momentos, princípios e subprincípios, com descrição e comportamentos-chave de cada um ("Ver documento" gera a versão para imprimir). **Ajustes** → categorias e tipos de sessão.
+1. **Trabalhos** → time, treinador e comissão. **Modelo de jogo** → monte momentos, princípios e subprincípios, com descrição e comportamentos-chave de cada um ("Ver documento" gera a versão para imprimir). **Ajustes** → categorias e tipos de sessão.
 2. **Minutagem › Salvar jogos e elenco no sistema** cadastra o elenco automaticamente. Alternativa: **Elenco › Colar lista** (`número; nome; posição`).
 3. **Tarefas** → monte o banco de exercícios. Momento, princípio e subprincípio vêm do modelo de jogo em listas encadeadas ("Outro (digitar)" para casos fora do modelo).
 4. **Periodização** → crie o macrociclo da temporada → mesociclos → **"Gerar semanas automaticamente"** cria os microciclos.
