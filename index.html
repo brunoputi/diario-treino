@@ -359,7 +359,7 @@ const DEF={
 const CAT_COR=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#7d8791','#3f8f8f'];
 const catCor=c=>{const i=L.categorias.indexOf(c);return CAT_COR[(i<0?L.categorias.length:i)%CAT_COR.length]};
 const MD=['','MD-6','MD-5','MD-4','MD-3','MD-2','MD-1','MD','MD+1','MD+2','MD+3'];
-const VERSAO='4.3';
+const VERSAO='4.4';
 const SCOPED=['atleta','tarefa','sessao','jogo','ciclo','lesao'];
 const ALL={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[]};
 const S={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[]};
@@ -824,12 +824,14 @@ function editJogo(id){
  const o=id?clone(S.jogo.find(j=>j.id===id)):{data:hoje(),hora:'',adversario:'',competicao:L.competicoes[0]||'',rodada:'',mando:'Casa',status:'agendado',gp:'',gc:'',obs:'',atletas:{},midias:[]};
  o.atletas=o.atletas||{};
  const m=modal(id?`${nomeEq()} x ${o.adversario}`:'Novo jogo',`<div class="fg" id="jf">${fld('Data','data',o.data,'date')}${fld('Hora','hora',o.hora,'time')}<label class="f w2">Adversário<input name="adversario" value="${esc(o.adversario)}"></label><label class="f w2">Escudo do adversário (link)<input name="logoAdv" value="${esc(o.logoAdv||'')}"></label><div class="w2" style="align-self:end"><button type="button" class="btn s" data-espadv>Buscar adversário</button></div><label class="f">Competição<input name="competicao" list="dlc" value="${esc(o.competicao)}"></label>${fld('Rodada / fase','rodada',o.rodada)}${sel('Mando','mando',['Casa','Fora','Neutro'],o.mando)}${sel('Status','status',['agendado','realizado'],o.status)}${fld('Gols pró','gp',o.gp,'number','min="0" inputmode="numeric"')}${fld('Gols contra','gc',o.gc,'number','min="0" inputmode="numeric"')}${txa('Observações / análise','obs',o.obs,'w2')}</div>
+ <div class="blk"><h3><span>Súmula rápida <span class="muted sm">· calcula os minutos com acréscimos</span></span><button type="button" class="btn s" data-sumtg>${o.sumula?'Mostrar':'Preencher súmula'}</button></h3><div id="sumb" hidden></div></div>
  <div class="blk"><h3><span>Minutagem <span class="muted sm" id="jc"></span></span><span class="muted sm">Toque para incluir · T = titular</span></h3><div id="ja"></div></div>
  <div class="blk"><h3>Fotos, vídeos e links</h3><div id="jm"></div></div>${dl('dlc',L.competicoes.concat(uniq(S.jogo,'competicao')).filter((v,i,a)=>a.indexOf(v)===i))}`,
  `<div class="row">${id?'<button class="btn d" data-del>Excluir</button>':''}</div><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn p" data-save>Salvar</button></div>`);
  const draw=()=>{const list=ativos().concat(S.atleta.filter(a=>a.status==='inativo'&&o.atletas[a.id]));$('#ja',m).innerHTML=`<div class="chips">${list.map(a=>{const r=o.atletas[a.id];return `<span class="chip ${r?'on':''}" data-ja="${a.id}" role="button" tabindex="0">${av(a)}${esc(nomeA(a))}${r?`<input type="number" min="0" max="130" inputmode="numeric" data-jm="${a.id}" value="${esc(r.min)}" aria-label="minutos"><label class="sm" style="display:flex;gap:3px;align-items:center"><input type="checkbox" data-jt="${a.id}" ${r.titular?'checked':''} style="width:18px;height:18px">T</label>`:''}</span>`}).join('')}</div>`;
   $('#jc',m).textContent=`· ${Object.values(o.atletas).filter(usouJogo).length} utilizados, ${Object.values(o.atletas).filter(r=>r.titular).length} titulares`};
  draw();mediaBlock($('#jm',m),o);
+ m.querySelector('[data-sumtg]').onclick=e=>{const b=$('#sumb',m);if(b.hidden){b.hidden=false;sumulaUI(m,o,draw);e.target.textContent='Ocultar'}else{b.hidden=true;e.target.textContent='Mostrar'}};
  m.addEventListener('click',async e=>{const t=e.target;
   if(t.closest('[data-espadv]')){escolherTime(tm=>{$('[name=adversario]',m).value=tm.nome;$('[name=logoAdv]',m).value=tm.logo||''},'Adversário');return}
   const ja=t.closest('[data-ja]');if(ja&&!t.matches('input')&&!t.closest('label')){const k=ja.dataset.ja;if(o.atletas[k])delete o.atletas[k];else{const tit=Object.values(o.atletas).filter(r=>r.titular).length<11;o.atletas[k]={min:tit?90:0,titular:tit}}draw();return}
@@ -1262,6 +1264,40 @@ function prepPrint(){if(PRT||!CHARTS.length)return;PRT=[];const W=720;
 function undoPrint(){if(!PRT)return;PRT.forEach(p=>{p.img.remove();p.box.style.height=p.h0});PRT=null;go()}
 addEventListener('beforeprint',prepPrint);addEventListener('afterprint',()=>setTimeout(undoPrint,200));
 ACT.print=()=>{prepPrint();setTimeout(()=>{try{window.print()}catch(e){toast('Impressão bloqueada aqui. Use o site publicado.')}},60)};
+
+/* súmula rápida: titulares, banco, substituições e expulsões -> minutos com acréscimos */
+function sumulaUI(m,o,redraw){
+ const S0=o.sumula=o.sumula||{a1:'',a2:'',tit:[],banco:[],subs:[],exp:[]};
+ const box=$('#sumb',m);const nm=id=>esc(nomeA(atl(id)));
+ const st=id=>S0.tit.includes(id)?'T':S0.banco.includes(id)?'B':'';
+ const draw=()=>{const lista=ativos().concat(S.atleta.filter(a=>a.status==='inativo'&&(S0.tit.includes(a.id)||S0.banco.includes(a.id))));
+  const emCampo=S0.tit.concat(S0.subs.map(s=>s.entra).filter(Boolean));
+  const optA=(arr,v)=>`<option value="">—</option>`+arr.map(id=>`<option value="${id}" ${id===v?'selected':''}>${nm(id)}</option>`).join('');
+  box.innerHTML=`<p class="muted sm" style="margin:0 0 8px">Toque no atleta: 1× titular, 2× banco, 3× fora. Depois lance substituições e expulsões com o minuto e o acréscimo (ex.: 45 + 2).</p>
+  <div class="chips">${lista.map(a=>{const s=st(a.id);return `<button type="button" class="chip ${s?'on':''}" data-sc="${a.id}" style="${s==='B'?'opacity:.7':''}">${av(a)}${esc(nomeA(a))}${s?` <b>${s==='T'?'TIT':'BAN'}</b>`:''}</button>`}).join('')}</div>
+  <div class="muted sm" style="margin:6px 0 12px">${S0.tit.length} titulares${S0.tit.length!==11?' (confira: o normal é 11)':''} · ${S0.banco.length} no banco</div>
+  <div class="fg"><label class="f">Acréscimo do 1º tempo (min)<input type="number" min="0" max="20" inputmode="numeric" data-sf="a1" value="${esc(S0.a1)}"></label><label class="f">Acréscimo do 2º tempo (min)<input type="number" min="0" max="25" inputmode="numeric" data-sf="a2" value="${esc(S0.a2)}"></label></div>
+  <h3 style="margin:14px 0 6px;font-size:16px">Substituições</h3>${S0.subs.map((s,i)=>`<div class="fg" data-si="${i}" style="margin-bottom:6px"><label class="f">Saiu<select data-sk="sai">${optA(emCampo,s.sai)}</select></label><label class="f">Entrou<select data-sk="entra">${optA(S0.banco,s.entra)}</select></label><label class="f">Minuto<input type="number" min="1" max="120" inputmode="numeric" data-sk="min" value="${esc(s.min)}"></label><label class="f">+ acréscimo<input type="number" min="0" max="20" inputmode="numeric" data-sk="add" value="${esc(s.add)}"></label></div>`).join('')}
+  <button type="button" class="btn s" data-sadd="subs">+ Substituição</button>
+  <h3 style="margin:14px 0 6px;font-size:16px">Expulsões</h3>${S0.exp.map((s,i)=>`<div class="fg" data-ei="${i}" style="margin-bottom:6px"><label class="f w2">Atleta<select data-ek="a">${optA(emCampo,s.a)}</select></label><label class="f">Minuto<input type="number" min="1" max="120" inputmode="numeric" data-ek="min" value="${esc(s.min)}"></label><label class="f">+ acréscimo<input type="number" min="0" max="20" inputmode="numeric" data-ek="add" value="${esc(s.add)}"></label></div>`).join('')}
+  <button type="button" class="btn s" data-sadd="exp">+ Expulsão</button>
+  <div class="row" style="margin-top:14px"><button type="button" class="btn p" data-scalc>Calcular minutos</button><span class="muted sm" id="sres"></span></div>`};
+ draw();
+ box.onclick=e=>{const c=e.target.closest('[data-sc]');if(c){const id=c.dataset.sc;const s=st(id);S0.tit=S0.tit.filter(x=>x!==id);S0.banco=S0.banco.filter(x=>x!==id);if(s==='')S0.tit.push(id);else if(s==='T')S0.banco.push(id);draw();return}
+  const ad=e.target.closest('[data-sadd]');if(ad){S0[ad.dataset.sadd].push(ad.dataset.sadd==='subs'?{sai:'',entra:'',min:'',add:''}:{a:'',min:'',add:''});draw();return}
+  if(!e.target.closest('[data-scalc]'))return;
+  const a1=num(S0.a1),a2=num(S0.a2);const T={h1:45+a1,h2:45+a2,prorr:false,total:90+a1+a2};const tr=(mi,ad)=>tempoReal(num(mi),num(ad),T);
+  const ent={},sai={},exp={};let erro='';
+  for(const s of S0.subs){if(!s.sai||!s.entra||!s.min){erro='Há substituição incompleta.';continue}const t=tr(s.min,s.add);ent[s.entra]=t;sai[s.sai]=t}
+  for(const x of S0.exp){if(!x.a||!x.min){erro='Há expulsão incompleta.';continue}exp[x.a]=tr(x.min,x.add)}
+  const fim=id=>Math.min(...[sai[id],exp[id],T.total].filter(v=>v!=null));
+  o.atletas={};for(const id of S0.tit)o.atletas[id]={min:Math.max(0,fim(id)),titular:true,rel:true};
+  for(const id in ent)o.atletas[id]={min:Math.max(0,fim(id)-ent[id]),titular:false,rel:true};
+  for(const id of S0.banco)if(!o.atletas[id])o.atletas[id]={min:0,titular:false,rel:true};
+  o.duracao=T.total;redraw();$('#sres',m).textContent=(erro?erro+' ':'')+`Jogo de ${T.total}′ · minutos preenchidos abaixo. Confira e salve.`};
+ box.onchange=e=>{const t=e.target;const si=t.closest('[data-si]'),ei=t.closest('[data-ei]');
+  if(t.dataset.sf)S0[t.dataset.sf]=t.value;else if(si&&t.dataset.sk){S0.subs[+si.dataset.si][t.dataset.sk]=t.value;if(t.dataset.sk==='entra')draw()}else if(ei&&t.dataset.ek)S0.exp[+ei.dataset.ei][t.dataset.ek]=t.value};
+}
 
 /* ================= CÁLCULO ================= */
 function calc(a,b){

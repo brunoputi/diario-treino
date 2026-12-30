@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 4.4 — 30/12/2026
+- **Súmula rápida** em cada jogo: marque titulares e banco, lance substituições e expulsões (minuto + acréscimo) e os acréscimos de cada tempo; o sistema calcula os minutos de todos com acréscimos. Serve para competições que a base aberta não traz (ex.: Paranaense) e para corrigir qualquer jogo.
+
 ## 4.3 — 30/12/2026
 - "Testar chave" da API-Football agora lista os campeonatos estaduais cobertos e indica quais têm escalação e eventos (os que dão para minutar). Jogos dos estaduais entram junto na sincronização, como as demais competições do time.
 
