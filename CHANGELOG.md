@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 4.6 — 30/12/2026
+- **MD de cada dia editável** no quadro do microciclo: toque no MD e escolha (MD-6 a MD+3 ou Folga) ou volte ao automático. A escolha vale para o dia todo, atualiza as sessões daquele dia e já vem preenchida ao criar sessão nova.
+- **Relatório redesenhado**: cabeçalho com escudo, período e treinador; seções numeradas (Treino, Jogos, Departamento médico, Comissão técnica); seções sem dados mostram um aviso curto no lugar de gráfico vazio; participação só com quem treinou.
+- **Fotos da comissão técnica** (treinador e cada membro) no cadastro do trabalho e no final do relatório.
+- **Fotos dos atletas nas tabelas** (minutagem, súmula do jogo, importação, tabelas do relatório). Atleta importado usa a foto da ESPN quando existe.
+- Súmula do jogo: sem a coluna "base 90′", posição e número vindos do cadastro do sistema, clique no atleta abre a página dele.
+- Janelas (modais) rolam por dentro: corrigido o conteúdo vazando por cima do cabeçalho no Safari.
+- Campos de data do relatório não cortam mais.
+- Fonte identificada como **ESPN**; nomes das competições em português (Brasileirão Série A, Libertadores, Paulistão…).
+
 ## 4.5 — 30/12/2026
 - **Página do atleta**: abre ao clicar no atleta (Elenco ou Minutagem). Mostra jogos, titularidades, minutos em jogo e % do possível, minutos por competição, presença e minutos de treino, carga semanal (treino + jogo), treino por categoria, lesões com dias fora e gravidade, disponibilidade, ausências, vídeos. Filtro de período, Excel e PDF.
 - **Minutagem por competição**: barras empilhadas com uma cor por competição (a principal em azul), cores também nos filtros, na tabela, na sequência dos últimos jogos e na lista de jogos. Número da camisa em destaque e nome de uso do cadastro.

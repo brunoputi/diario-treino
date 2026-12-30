@@ -78,6 +78,31 @@ i.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6
 .lh{font-size:12.5px;color:var(--mut);font-weight:400;margin:2px 0 4px;line-height:1.35}
 @media print{.mc-gc .crest{width:28px;height:28px}.mc-gc{font-size:16px;gap:4px}}
 .mc-gc .crest{width:38px;height:38px;flex:none}
+
+.tav{display:inline-flex;vertical-align:middle;margin-right:8px}.tav .av{width:30px;height:30px;font-size:12px}
+.tav .av img{width:100%;height:100%;object-fit:cover}
+input[type=date],input[type=time]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.dts{display:grid;grid-template-columns:1fr;gap:8px}.dts label{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:8px;font-size:13px;color:var(--mut);font-weight:600}.dts input{width:100%}
+.mc-mds{font:700 14px var(--cond);border:0;border-radius:4px;padding:4px 18px 4px 8px;background:var(--soft) linear-gradient(45deg,transparent 50%,currentColor 50%) no-repeat right 8px center/5px 5px;color:var(--ink);-webkit-appearance:none;appearance:none;cursor:pointer}
+.mc-mds.g{background-color:var(--club);color:var(--clubInk)}.mc-mds.p{background-color:color-mix(in srgb,var(--ok) 22%,var(--card))}.mc-mds.man{outline:2px solid var(--acc);outline-offset:1px}
+.mc-mdp{display:none}
+@media print{.mc-mds{display:none}.mc-mdp{display:inline}}
+/* relatório */
+.rephd{display:flex;align-items:center;gap:18px;background:var(--club);color:var(--clubInk);border-radius:10px;padding:18px 22px;margin-bottom:18px}
+.rephd .crest{background:#fff;width:64px;height:64px}
+.rephd .rt{flex:1;min-width:0}.rephd .ey{font:700 12px var(--cond);text-transform:uppercase;letter-spacing:.1em;opacity:.8}
+.rephd h1{font:700 34px/1.05 var(--cond);margin:2px 0;color:inherit}.rephd .pp{font-size:14px;opacity:.85}
+.rephd .tc{display:flex;align-items:center;gap:10px;text-align:right;font-size:13px}.rephd .tc b{display:block;font:700 18px var(--cond)}.rephd .tc .av{width:52px;height:52px;background:rgba(255,255,255,.18);color:inherit}
+.rsec{display:flex;align-items:center;gap:10px;margin:28px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--ink);font-size:24px}
+.rsec i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--club);color:var(--clubInk);font:700 15px var(--cond)}
+.rnote{padding:14px 16px;border:1px dashed var(--line);border-radius:8px;color:var(--mut);font-size:14px}
+.staff{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.staff div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.staff .av{width:84px;height:84px;font-size:26px}.staff .av img{width:100%;height:100%;object-fit:cover}.staff b{font-size:15px;line-height:1.2}.staff small{color:var(--mut);font-size:12.5px}
+.staff .tec{border-color:var(--club);border-width:2px}
+@media(max-width:700px){.rephd{flex-wrap:wrap}.rephd .tc{text-align:left}}
+@media print{.rephd,.rsec i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rephd{padding:12px 16px}.rsec{font-size:18px;margin:16px 0 8px;break-after:avoid}.staff{grid-template-columns:repeat(4,1fr)}.staff div{break-inside:avoid}.staff .av{width:64px;height:64px}}
 </style>
 </head>
 <body>
@@ -153,12 +178,12 @@ main{padding:clamp(18px,3vw,40px);max-width:1280px;width:100%}
 <style>
 #ov,#ask{position:fixed;inset:0;background:rgba(10,12,11,.5);display:none;z-index:50;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto}
 #ov.on,#ask.on{display:flex}#ask{z-index:60;align-items:center}
-.md{background:var(--card);border-radius:10px;width:min(900px,100%);box-shadow:0 24px 70px rgba(0,0,0,.28);display:flex;flex-direction:column}
-.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);border-radius:10px 10px 0 0;z-index:2}
-.mb{padding:18px 20px;display:flex;flex-direction:column;gap:18px}
-.mf{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card);border-radius:0 0 10px 10px}
+.md{background:var(--card);border-radius:10px;width:min(900px,100%);box-shadow:0 24px 70px rgba(0,0,0,.28);display:flex;flex-direction:column;max-height:92vh;overflow:hidden}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);flex:none;background:var(--card);border-radius:10px 10px 0 0;z-index:2}
+.mb{padding:18px 20px;display:flex;flex-direction:column;gap:18px;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.mf{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--line);flex:none;background:var(--card);border-radius:0 0 10px 10px}
 .x{width:42px;height:42px;border:0;background:none;font-size:26px;cursor:pointer;color:var(--mut)}
-@media(max-width:600px){#ov{padding:0}.md{border-radius:0;min-height:100vh}.mh,.mf{border-radius:0}.mf{padding:10px 12px}.mf .btn{padding:0 11px}.mb{padding:14px}}
+@media(max-width:600px){#ov{padding:0}.md{border-radius:0;height:100vh;height:100dvh;max-height:none}.mh,.mf{border-radius:0}.mf{padding:10px 12px}.mf .btn{padding:0 11px}.mb{padding:14px}}
 .fg{display:grid;gap:12px 14px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .fg .w{grid-column:1/-1}.fg .w2{grid-column:span 2}
 @media(max-width:640px){.fg{grid-template-columns:repeat(2,minmax(0,1fr))}.fg .w2{grid-column:1/-1}}
@@ -414,7 +439,7 @@ const DEF={
 const CAT_COR=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#7d8791','#3f8f8f'];
 const catCor=c=>{const i=L.categorias.indexOf(c);return CAT_COR[(i<0?L.categorias.length:i)%CAT_COR.length]};
 const MD=['','MD-6','MD-5','MD-4','MD-3','MD-2','MD-1','MD','MD+1','MD+2','MD+3'];
-const VERSAO='4.5';
+const VERSAO='4.6';
 const SCOPED=['atleta','tarefa','sessao','jogo','ciclo','lesao'];
 const ALL={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[]};
 const S={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[]};
@@ -516,7 +541,7 @@ const ESPN={
     const prev=ev[e.id];
     ev[e.id]={id:String(e.id),data:dt,hora:e.timeValid===false?'':`${p2(dd.getHours())}:${p2(dd.getMinutes())}`,slug:(e.league&&e.league.slug)||(prev&&prev.slug)||'all',liga:(e.league&&(e.league.shortName||e.league.name))||(prev&&prev.liga)||'—',rodada:((c.notes||[])[0]||{}).headline||'',encerrado:!!stt.completed,cancelado:/postpon|cancel/i.test(stt.name||''),home:lado.home,away:lado.away}}
   }
-  return {team,eventos:Object.values(ev).sort((a,b)=>a.data.localeCompare(b.data))};
+  Object.values(ev).forEach(x=>x.liga=ligaPT(x.liga));return {team,eventos:Object.values(ev).sort((a,b)=>a.data.localeCompare(b.data))};
  },
  async jogo(ev){
   const K='dt_espn_ev3';const cache=LS.get(K,{});if(cache[ev.id])return cache[ev.id];
@@ -563,14 +588,17 @@ function processarJogo(ev,det){
  return {id:ev.id,data:ev.data,hora:ev.hora,liga:ev.liga,slug:ev.slug,rodada:ev.rodada,home:ev.home,away:ev.away,dur:T.total,est:T.est,linhas};
 }
 
-/* fonte única e gratuita dos jogos (base aberta). Competições sem cobertura: súmula rápida no jogo */
+/* nomes das competições em português */
+const LIGA_PT=[[/serie a/i,'Brasileirão Série A'],[/serie b/i,'Brasileirão Série B'],[/serie c/i,'Brasileirão Série C'],[/serie d/i,'Brasileirão Série D'],[/copa do brasil/i,'Copa do Brasil'],[/libertadores/i,'Libertadores'],[/sudamericana|sul-americana/i,'Sul-Americana'],[/recopa/i,'Recopa Sul-Americana'],[/supercopa/i,'Supercopa do Brasil'],[/paulista/i,'Paulistão'],[/carioca/i,'Carioca'],[/ga[uú]cho/i,'Gauchão'],[/mineiro/i,'Mineiro'],[/nordeste/i,'Copa do Nordeste'],[/club world cup|mundial de clubes/i,'Mundial de Clubes'],[/friendl/i,'Amistoso']];
+const ligaPT=n=>{n=n||'';if(!/bra|copa do|libertadores|sudamericana|recopa|paulista|carioca|ga[uú]cho|mineiro|nordeste|club world|friendl/i.test(n))return n;for(const [r,t] of LIGA_PT)if(r.test(n))return t;return n};
+/* fonte única e gratuita dos jogos (ESPN). Competições sem cobertura: súmula rápida no jogo */
 const FONTE={
- nome:()=>'base aberta',
+ nome:()=>'ESPN',
  async buscarTimes(q){return ESPN.buscarTimes(q)},
  async agenda(id,de,ate,onp){if(/^af/.test(String(id||'')))throw new Error('Este time foi vinculado por uma fonte que saiu do sistema. Vincule de novo em Trabalhos › Editar dados › Buscar time.');return ESPN.agenda(id,de,ate,onp)},
  async jogos(evs,onp){const out=[];
   for(let i=0;i<evs.length;i+=4){onp&&onp(`Lendo súmulas ${Math.min(i+4,evs.length)} de ${evs.length}…`);(await Promise.all(evs.slice(i,i+4).map(e=>ESPN.jogo(e).catch(()=>null)))).forEach(r=>{if(r)out.push(r)})}
-  out.sort((a,b)=>a.data.localeCompare(b.data));out.falhou=evs.length-out.length;return out}
+  out.forEach(r=>r.liga=ligaPT(r.liga));out.sort((a,b)=>a.data.localeCompare(b.data));out.falhou=evs.length-out.length;return out}
 };
 
 /* ---------- UI básica ---------- */
@@ -594,6 +622,7 @@ const crestH=(t,cls='')=>{const n=esc(ini(t&&t.nome||'?'));return t&&t.logo?`<sp
 const atl=id=>S.atleta.find(a=>a.id===id);
 const tar=id=>S.tarefa.find(t=>t.id===id);
 const nomeA=a=>a?(a.apelido||a.nome):'(removido)';
+const avT=a=>`<span class="tav">${av(Object.assign({},a||{},{numero:''}))}</span>`;
 const ativos=()=>S.atleta.filter(a=>a.status!=='inativo').sort(byAtl);
 function byAtl(a,b){const pa=L.posicoes.indexOf(a.posicao),pb=L.posicoes.indexOf(b.posicao);return ((pa<0?99:pa)-(pb<0?99:pb))||(num(a.numero)-num(b.numero))||nomeA(a).localeCompare(nomeA(b))}
 const stH=s=>s==='realizada'||s==='realizado'?'<span class="st ok">Realizada</span>':s==='cancelada'?'<span class="st no">Cancelada</span>':'<span class="st">Planejada</span>';
@@ -728,7 +757,7 @@ function vSessoes(){
   $('#sl').innerHTML=arr.length?`<div class="list">${arr.slice(0,300).map(sesLi).join('')}</div>`:'<div class="empty">Nenhuma sessão encontrada.</div>'};
  draw();$('#fm').onchange=e=>{fS.mes=e.target.value;draw()};$('#fst').onchange=e=>{fS.st=e.target.value;draw()};$('#fq').oninput=e=>{fS.q=e.target.value;draw()};
 }
-ACT.novaSessao=d=>editSessao(null,{data:d&&/^\d{4}-/.test(d)?d:hoje()});
+ACT.novaSessao=d=>{const dt=d&&/^\d{4}-/.test(d)?d:hoje();const md=mdDe(dt);editSessao(null,{data:dt,md:MD.includes(md)?md:''})};
 ACT.editSessao=id=>editSessao(id);
 function editSessao(id,preset){
  const orig=id?S.sessao.find(s=>s.id===id):null;
@@ -1038,7 +1067,7 @@ function mzRender(){
  <div class="filters noprint"><div class="chips">${ligas.map(l=>`<button class="chip pchip ${!MZ.comps||MZ.comps.has(l)?'on':''}" data-lg="${esc(l)}"><i class="dot" style="background:${lc(l)}"></i>${esc(l)} · ${MZ.jogos.filter(j=>j.liga===l).length}</button>`).join('')}</div><select id="mzg" class="inp" aria-label="Posição">${opts(L.posicoes,MZ.grupo,'Todas as posições')}</select>${meu?`<button class="btn" data-act="mzImportar">Salvar jogos e elenco no sistema</button>`:''}<button class="btn" data-act="mzXls">Excel</button></div>
  ${chartBox('chMz','Minutos jogados por competição',`Com acréscimos · ${tot.toLocaleString('pt-BR')}′ possíveis no período · cada cor é uma competição${meu?' · clique no atleta para abrir a página dele':''}`,Math.max(150,usados.length*27+70))}
  <details class="tbl"><summary>Ver tabela completa (relacionado, titular, entrou, por competição, sequência)</summary><div class="panel scroll"><table><thead><tr><th class="sort" data-o="nome">Atleta</th><th class="sort" data-o="pos">Pos</th><th class="r sort" data-o="rel">Relac.</th><th class="r sort" data-o="tit">Tit.</th><th class="r">Entrou</th><th class="r">Não jogou</th><th class="r sort" data-o="min">Min</th><th class="r">%</th>${ligV.map(l=>`<th class="r"><i class="dot" style="background:${lc(l)}"></i>${esc(l)}</th>`).join('')}<th>Últimos ${ult.length}</th></tr></thead><tbody>
- ${ps.map(p=>`<tr class="cl" data-pk="${esc(p.key)}"><td style="white-space:nowrap"><span class="nro">${esc(nroP(p))}</span><b>${esc(nmP(p))}</b>${p.sis?badgeDM(p.sis.id):meu?' <span class="muted sm">· novo</span>':''}</td><td>${esc(p.grupo||p.posE||'')}</td><td class="r">${p.rel}</td><td class="r">${p.tit}</td><td class="r">${p.ent}</td><td class="r">${p.nao}</td><td class="r big">${p.min.toLocaleString('pt-BR')}</td><td class="r">${pct(p.min,tot)}%</td>${ligV.map(l=>`<td class="r">${p.comp[l]||'—'}</td>`).join('')}<td><span class="strip">${ult.map(j=>{const v=p.seq[j.id];return v==null?'<i class="x"></i>':v<0?'<i class="b"></i>':`<i style="height:${Math.max(3,v/100*26)}px;background:${lc(j.liga)}" title="${esc(fdd(j.data)+' · '+j.liga+': '+v+'′')}"></i>`}).join('')}</span></td></tr>`).join('')}</tbody></table></div></details>
+ ${ps.map(p=>`<tr class="cl" data-pk="${esc(p.key)}"><td style="white-space:nowrap">${avT(p.sis||{nome:p.nome,espnId:[...p.ids][0]})}<span class="nro">${esc(nroP(p))}</span><b>${esc(nmP(p))}</b>${p.sis?badgeDM(p.sis.id):meu?' <span class="muted sm">· novo</span>':''}</td><td>${esc(p.grupo||p.posE||'')}</td><td class="r">${p.rel}</td><td class="r">${p.tit}</td><td class="r">${p.ent}</td><td class="r">${p.nao}</td><td class="r big">${p.min.toLocaleString('pt-BR')}</td><td class="r">${pct(p.min,tot)}%</td>${ligV.map(l=>`<td class="r">${p.comp[l]||'—'}</td>`).join('')}<td><span class="strip">${ult.map(j=>{const v=p.seq[j.id];return v==null?'<i class="x"></i>':v<0?'<i class="b"></i>':`<i style="height:${Math.max(3,v/100*26)}px;background:${lc(j.liga)}" title="${esc(fdd(j.data)+' · '+j.liga+': '+v+'′')}"></i>`}).join('')}</span></td></tr>`).join('')}</tbody></table></div></details>
  <div class="sec"><h2 style="margin-bottom:10px">Jogos do período</h2><div class="list">${[...J].reverse().map(j=>{const[a,b]=lado(j);const rr=r(j);const H=j.home||{},A=j.away||{};return `<button class="jrow" data-gj="${esc(j.id)}"><div class="dt"><b>${fdd(j.data)}</b><span>${dow(j.data)}</span></div><div class="score"><div class="tm r">${crestH(H,'sm')}<span>${esc(H.nome)}</span></div><div class="pl">${H.gols??''} – ${A.gols??''}<small>${rr?{V:'Vitória',E:'Empate',D:'Derrota'}[rr]:''}</small></div><div class="tm">${crestH(A,'sm')}<span>${esc(A.nome)}</span></div></div><div class="cmp"><i class="dot" style="background:${lc(j.liga)}"></i>${esc(j.liga)}<br>${j.dur?j.dur+'′'+(j.est?' (est.)':''):''}</div></button>`}).join('')}</div>
  ${(MZ.futuros||[]).length?`<h3 style="margin:18px 0 8px">Próximos (${MZ.futuros.length})</h3><div class="sm muted">${MZ.futuros.slice(0,10).map(e=>{const adv=e.home&&String(e.home.id)===tid?e.away:e.home;return `${fdd(e.data)} ${esc(adv?adv.nome:'?')} (${esc(e.liga)})`}).join(' · ')}</div>`:''}</div>`;
  barHStack('chMz',usados.map(p=>(nroP(p)?nroP(p)+' · ':'')+nmP(p)),ligV.map(l=>({label:l,cor:lc(l),data:usados.map(p=>p.comp[l]||0)})),{max:tot||undefined,suf:'′',col0:'Atleta',onClick:i=>mzAtleta(usados[i]),foot:i=>{const p=usados[i];return `Total ${p.min}′ · ${pct(p.min,tot)}% do possível · ${p.tit} titular, ${p.ent} entrou`}});
@@ -1048,8 +1077,10 @@ function mzRender(){
  $$('th[data-o]',box).forEach(th=>th.onclick=()=>{MZ.ord=th.dataset.o;mzRender();const d=$('details.tbl',box);if(d)d.open=true});
  $$('[data-gj]',box).forEach(b=>b.onclick=()=>mzJogo(MZ.jogos.find(j=>j.id===b.dataset.gj)));
 }
-function mzJogo(j){const tid=String(MZ.team.espnId);const ls=j.linhas.filter(l=>String(l[0])===tid).sort((a,b)=>a[4]-b[4]||(b[8]||0)-(a[8]||0));const H=j.home||{},A=j.away||{};
- modal(`${H.nome} ${H.gols??''} – ${A.gols??''} ${A.nome}`,`<div class="muted">${fd(j.data)} · ${esc(j.liga)} · duração ${j.dur}′${j.est?' (estimada)':''}</div><table class="stack"><thead><tr><th>Atleta</th><th>Pos</th><th>Situação</th><th class="r">Min</th><th class="r">Base 90′</th></tr></thead><tbody>${ls.map(l=>`<tr><td>${esc(l[6]?l[6]+' ':'')}${esc(l[2])}</td><td>${esc(l[3])}</td><td>${['Titular','Entrou','Não entrou'][l[4]]}</td><td class="r">${l[8]==null?'?':l[8]}</td><td class="r">${l[5]==null?'?':l[5]}</td></tr>`).join('')}</tbody></table>`,`<span class="muted sm">Fonte: ${FONTE.nome(MZ.team.espnId)}</span><button class="btn" data-close>Fechar</button>`,680)}
+function mzJogo(j){const tid=String(MZ.team.espnId);const ls=j.linhas.filter(l=>String(l[0])===tid).sort((a,b)=>a[4]-b[4]||(b[8]||0)-(a[8]||0));const H=j.home||{},A=j.away||{};const achar=mapaSis();
+ const lin=l=>{const s=achar({ids:new Set([l[1]]),nome:l[2],curto:l[7]});const n=(s&&s.numero)||l[6]||'';const pos=(s&&s.posicao)||grupoDe(l[3])||(l[3]==='SUB'?'':l[3]);const m=l[8]==null?l[5]:l[8];
+  return `<tr class="${s?'cl':''}" ${s?`data-act="verAtletaM" data-id="${s.id}"`:''}><td style="white-space:nowrap">${avT(s||{nome:l[2],espnId:l[1]})}<span class="nro">${esc(n)}</span><b>${esc(s?nomeA(s):l[2])}</b></td><td>${esc(pos)}</td><td class="${l[4]===0?'':'muted'}">${['Titular','Entrou','Não entrou'][l[4]]}</td><td class="r"><b>${m==null?'?':m+'′'}</b></td></tr>`};
+ modal(`${H.nome} ${H.gols??''} – ${A.gols??''} ${A.nome}`,`<div class="muted">${fd(j.data)} · ${esc(j.liga)} · duração ${j.dur}′${j.est?' (estimada)':''} · minutos com acréscimos</div><div class="scroll"><table><thead><tr><th>Atleta</th><th>Pos</th><th>Situação</th><th class="r">Min</th></tr></thead><tbody>${ls.map(lin).join('')}</tbody></table></div>`,`<span class="muted sm">Fonte: ${FONTE.nome()}</span><button class="btn" data-close>Fechar</button>`,700)}
 async function mzAtleta(p){if(!p)return;const tid=String(MZ.team.espnId);const meu=TRAB.time&&String(TRAB.time.espnId)===tid;
  if(p.sis&&meu){const falta=MZ.jogos.filter(j=>!S.jogo.some(x=>x.id==='espn-'+j.id)).length;
   if(falta&&await ask(`${falta} jogo(s) desta busca ainda não estão salvos no sistema. Salvar agora para aparecerem na página de ${nomeA(p.sis)}?`,'Salvar e abrir')){try{await importarJogos(MZ.jogos,MZ.futuros.filter(e=>e.data>=hoje()),tid)}catch(e){toast('Erro: '+(e.message||e))}}
@@ -1084,7 +1115,7 @@ ACT.importarElenco=()=>{const t=TRAB.time;if(!t||!t.espnId){location.hash='traba
  <div class="row"><label class="f">Jogos desde<input type="date" id="ied" value="${de0}"></label><button class="btn p" id="iego" style="align-self:flex-end">Buscar</button></div><div class="sm muted" id="iest"></div><div id="iel"></div>`,
  `<span class="muted sm" id="iesel"></span><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn p" id="ieok" disabled>Importar</button></div>`,720);
  const st=x=>{$('#iest',m).textContent=x};
- const draw=()=>{const novos=D.P.filter(p=>!p.sis),ja=D.P.filter(p=>p.sis);const ln=p=>`<tr><td style="width:30px">${p.sis?'':`<input type="checkbox" data-ik="${esc(p.key)}" ${D.pular.has(p.key)?'':'checked'} aria-label="Importar ${esc(p.nome)}">`}</td><td><span class="nro">${esc(p.camisa||'')}</span></td><td><b>${esc(p.curto||p.nome)}</b>${p.curto&&p.curto!==p.nome?` <span class="muted sm">${esc(p.nome)}</span>`:''}</td><td>${esc(p.grupo||p.posE||'')}</td><td class="r">${p.rel}</td><td class="r">${p.tit}</td><td class="r"><b>${p.min.toLocaleString('pt-BR')}</b>′</td><td class="sm muted">${p.sis?'já cadastrado':'novo'}</td></tr>`;
+ const draw=()=>{const novos=D.P.filter(p=>!p.sis),ja=D.P.filter(p=>p.sis);const ln=p=>`<tr><td style="width:30px">${p.sis?'':`<input type="checkbox" data-ik="${esc(p.key)}" ${D.pular.has(p.key)?'':'checked'} aria-label="Importar ${esc(p.nome)}">`}</td><td><span class="nro">${esc(p.camisa||'')}</span></td><td style="white-space:nowrap">${avT(p.sis||{nome:p.nome,espnId:[...p.ids][0]})}<b>${esc(p.curto||p.nome)}</b>${p.curto&&p.curto!==p.nome?` <span class="muted sm">${esc(p.nome)}</span>`:''}</td><td>${esc(p.grupo||p.posE||'')}</td><td class="r">${p.rel}</td><td class="r">${p.tit}</td><td class="r"><b>${p.min.toLocaleString('pt-BR')}</b>′</td><td class="sm muted">${p.sis?'já cadastrado':'novo'}</td></tr>`;
   $('#iel',m).innerHTML=`<div class="panel scroll" style="margin-top:6px"><table class="stack"><thead><tr><th></th><th>Nº</th><th>Atleta</th><th>Pos</th><th class="r">Relac.</th><th class="r">Tit.</th><th class="r">Min</th><th></th></tr></thead><tbody>${novos.sort((a,b)=>b.min-a.min).map(ln).join('')}${ja.sort((a,b)=>b.min-a.min).map(ln).join('')}</tbody></table></div>`;
   const n=novos.filter(p=>!D.pular.has(p.key)).length;$('#iesel',m).textContent=`${n} novo(s) · ${ja.length} já no elenco · ${D.J.length} jogos`;const ok=$('#ieok',m);ok.disabled=false;ok.textContent=n?`Importar ${n} atleta(s) e ${D.J.length} jogos`:`Salvar ${D.J.length} jogos`};
  $('#iego',m).onclick=async()=>{const de=$('#ied',m).value;if(!de)return;const b=$('#iego',m);b.disabled=true;$('#ieok',m).disabled=true;
@@ -1101,6 +1132,7 @@ ACT.importarElenco=()=>{const t=TRAB.time;if(!t||!t.espnId){location.hash='traba
 
 /* ================= PÁGINA DO ATLETA ================= */
 let AVID=LS.get('dt_avid',''),AP={de:'',ate:'',k:'trab'};
+ACT.verAtletaM=id=>{closeModal();ACT.verAtleta(id)};
 ACT.verAtleta=id=>{AVID=id;LS.set('dt_avid',id);AP.k='trab';AP.de='';if(location.hash==='#atleta')go();else location.hash='atleta'};
 const sitJ=q=>!q?'Não relacionado':q.titular?'Titular':usouJogo(q)?'Entrou':'Não entrou';
 function sobrepoe(a1,b1,a2,b2){const a=a1>a2?a1:a2,b=b1<b2?b1:b2;return b<a?0:diff(a,b)+1}
@@ -1168,7 +1200,9 @@ ACT.xlsAtl=()=>{const a=atl(AVID);if(!a)return;const id=a.id;const de=AP.de,ate=
 /* ================= QUADRO DO MICROCICLO ================= */
 let MCW=null;
 /* dia em relação ao jogo: MD no jogo, MD-x antes do próximo, MD+x depois do anterior */
-function mdDe(d){const js=S.jogo.filter(j=>j.data).map(j=>j.data);if(js.includes(d))return 'MD';const s=S.sessao.find(x=>x.data===d&&x.md);if(s)return s.md;
+const mdFix=d=>TRAB&&TRAB.mdDias&&TRAB.mdDias[d]||'';
+function mdDe(d){const f=mdFix(d);if(f)return f;return mdAuto(d)}
+function mdAuto(d){const js=S.jogo.filter(j=>j.data).map(j=>j.data);if(js.includes(d))return 'MD';const s=S.sessao.find(x=>x.data===d&&x.md);if(s)return s.md;
  const nx=js.filter(x=>x>d).sort()[0],pv=js.filter(x=>x<d).sort().pop();const k=nx?diff(d,nx):99,p=pv?diff(pv,d):99;if(p<=2&&p<k)return 'MD+'+p;if(k<=6)return 'MD-'+k;if(p<=3)return 'MD+'+p;return ''}
 ACT.quadroMicro=(id)=>{const c=id&&S.ciclo.find(x=>x.id===id);const h=hoje();const mic=c||cicloDe('micro',h);MCW=mic?{ini:mic.inicio,fim:mic.fim}:{ini:segunda(h),fim:addD(segunda(h),6)};if(location.hash==='#micro')go();else location.hash='micro'};
 function vMicro(){
@@ -1179,14 +1213,14 @@ function vMicro(){
  const catMin={};let tot=0;ses.forEach(s=>(s.itens||[]).forEach(it=>{const c=info(it).categoria;catMin[c]=(catMin[c]||0)+num(it.duracao);tot+=num(it.duracao)}));
  const cs=catOrder({cat:catMin});const own=ownTeam();
  const per=hr=>!hr?'':hr<'12:00'?'Manhã':hr<'18:00'?'Tarde':'Noite';
- const dia=d=>{const ss=ses.filter(s=>s.data===d).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));const jj=jogos.filter(j=>j.data===d);const md=mdDe(d);const folga=!ss.length&&!jj.length;
-  return `<div class="mc-d ${jj.length?'jg':''} ${folga?'fo':''} ${d===hoje()?'hj':''}"><div class="mc-h"><span class="mc-dw">${dow(d)}</span><b>${p2(pd(d).getDate())}</b><span class="mc-md ${md==='MD'?'g':/^MD\+/.test(md)?'p':''}">${esc(md||'—')}</span></div>
+ const dia=d=>{const ss=ses.filter(s=>s.data===d).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));const jj=jogos.filter(j=>j.data===d);const md=mdDe(d);const folga=(!ss.length&&!jj.length)||md==='Folga';
+  return `<div class="mc-d ${jj.length?'jg':''} ${folga?'fo':''} ${d===hoje()?'hj':''}"><div class="mc-h"><span class="mc-dw">${dow(d)}</span><b>${p2(pd(d).getDate())}</b><span class="mc-md" style="background:none;padding:0"><select class="mc-mds ${md==='MD'?'g':/^MD\+/.test(md)?'p':''} ${mdFix(d)?'man':''} noprint" data-mdd="${d}" aria-label="Dia em relação ao jogo" title="${mdFix(d)?'Escolhido pela comissão':'Calculado pelo calendário'}"><option value="">${mdFix(d)?'Automático':esc(md||'—')}</option>${MD.filter(Boolean).concat(['Folga']).map(x=>`<option value="${x}" ${mdFix(d)===x?'selected':''}>${x}</option>`).join('')}</select><span class="mc-mdp">${esc(md||'—')}</span></span></div>
   ${jj.map(j=>{const casa=j.mando!=='Fora';const A=casa?own:{nome:j.adversario,logo:j.logoAdv},B=casa?{nome:j.adversario,logo:j.logoAdv}:own;const r=res(j);return `<button class="mc-g" data-act="editJogo" data-id="${j.id}"><div class="mc-gc">${crestH(A)}<span>${r?`${num(casa?j.gp:j.gc)} – ${num(casa?j.gc:j.gp)}`:'x'}</span>${crestH(B)}</div><b>${esc(j.adversario||'Jogo')}</b><small>${esc([j.competicao,j.hora,casa?'Casa':'Fora'].filter(Boolean).join(' · '))}</small></button>`}).join('')}
   ${ss.map(s=>`<button class="mc-s ${s.status==='realizada'?'ok':''}" data-act="editSessao" data-id="${s.id}"><div class="mc-t">${esc([per(s.hora),s.hora,s.tipo].filter(Boolean).join(' · '))}</div>${s.tema?`<div class="mc-tema">${esc(s.tema)}</div>`:''}
    ${(s.itens||[]).length?`<ul>${s.itens.map(it=>{const f=info(it);return `<li style="--c:${catCor(f.categoria)}"><span>${esc(f.nome)}${f.subprincipio?`<i>${esc(f.subprincipio)}</i>`:''}</span><em>${num(it.duracao)}′</em></li>`}).join('')}</ul>`:''}
    <div class="mc-f"><span>${durS(s)}′</span><span>${atlsS(s).size||(s.presentes||[]).length} atletas</span>${s.status==='realizada'?'<span class="mc-ok">realizada</span>':''}</div></button>`).join('')}
   ${folga?'<div class="mc-fo">Folga</div>':''}<button class="add noprint" data-act="novaSessao" data-id="${d}" aria-label="Nova sessão">+</button></div>`};
- main.innerHTML=`<div class="top noprint"><div><h1>Quadro do microciclo</h1><p>Visual da semana para a comissão e o elenco. Clique em qualquer sessão para editar.</p></div><div class="row"><button class="btn" data-act="mcNav" data-id="-1" aria-label="Anterior">‹</button><button class="btn" data-act="mcNav" data-id="0">Hoje</button><button class="btn" data-act="mcNav" data-id="1" aria-label="Próximo">›</button><button class="btn p" data-act="print">Imprimir / PDF</button></div></div>
+ main.innerHTML=`<div class="top noprint"><div><h1>Quadro do microciclo</h1><p>Visual da semana para a comissão e o elenco. Clique em qualquer sessão para editar. O MD de cada dia é calculado pelo calendário; toque nele para escolher outro.</p></div><div class="row"><button class="btn" data-act="mcNav" data-id="-1" aria-label="Anterior">‹</button><button class="btn" data-act="mcNav" data-id="0">Hoje</button><button class="btn" data-act="mcNav" data-id="1" aria-label="Próximo">›</button><button class="btn p" data-act="print">Imprimir / PDF</button></div></div>
  <div class="mc">
  <div class="mc-top">${crestH(own,'md')}<div class="mc-ti"><div class="mc-eq">${esc(nomeEq())}${TRAB.treinador&&TRAB.treinador.nome?' · Téc. '+esc(TRAB.treinador.nome):''}</div><h2>${mic?esc(mic.nome):'Microciclo'}${mic&&mic.tema?` · <span>${esc(mic.tema)}</span>`:''}</h2><div class="mc-dt">${fd(MCW.ini)} a ${fd(MCW.fim)}${meso?' · '+esc(meso.nome):''}</div></div>
  <div class="mc-kp"><div><b>${ses.length}</b>sessões</div><div><b>${tot}′</b>de treino</div><div><b>${jogos.length}</b>${jogos.length===1?'jogo':'jogos'}</div></div></div>
@@ -1196,6 +1230,10 @@ function vMicro(){
  </div>`;
  let st=$('#pgland');if(!st){st=document.createElement('style');st.id='pgland'}document.body.appendChild(st);st.textContent='@media print{@page{size:A4 landscape;margin:8mm}}';
 }
+document.addEventListener('change',async e=>{const s=e.target.closest&&e.target.closest('[data-mdd]');if(!s)return;const d=s.dataset.mdd,v=s.value;
+ const t=clone(TRAB);t.mdDias=Object.assign({},t.mdDias||{});if(v)t.mdDias[d]=v;else delete t.mdDias[d];
+ const rows=S.sessao.filter(x=>x.data===d&&v!=='Folga').map(x=>({id:x.id,tipo:'sessao',dados:Object.assign({},x,{md:v||''})}));
+ try{await DB.save('trabalho',t);if(rows.length)await DB.saveMany(rows);if(location.hash==='#micro')vMicro();else go();toast(v?`${fdd(d)} marcado como ${v}.`:`${fdd(d)} volta ao cálculo automático.`)}catch(err){toast('Erro: '+(err.message||err))}});
 ACT.mcNav=k=>{k=+k;if(!k){MCW=null;const mic=cicloDe('micro',hoje());MCW=mic?{ini:mic.inicio,fim:mic.fim}:{ini:segunda(hoje()),fim:addD(segunda(hoje()),6)}}else{const nx=k>0?addD(MCW.fim,1):addD(MCW.ini,-1);const mic=cicloDe('micro',nx);if(mic)MCW={ini:mic.inicio,fim:mic.fim};else{const w=segunda(nx);MCW={ini:w,fim:addD(w,6)}}}vMicro()};
 
 /* ================= ELENCO ================= */
@@ -1366,8 +1404,8 @@ ACT.xlsCic=()=>{const c=S.ciclo.find(x=>x.id===CVID);if(!c)return;xlsx(`${NIV[c.
 
 /* ================= RELATÓRIOS (montador) ================= */
 let fR=null,repData=null;
-const RB={sec:{resumo:1,carga:1,cat:1,modelo:1,part:1,minj:1,dm:1,jogos:1,sessoes:0},tab:false,atl:[]};
-const SECS=[['resumo','Resumo em números'],['carga','Carga de treino por semana'],['cat','Distribuição por categoria'],['modelo','Modelo de jogo trabalhado'],['part','Participação nos treinos'],['minj','Minutos em jogo'],['dm','Departamento médico'],['jogos','Jogos e resultados'],['sessoes','Registro das sessões']];
+const RB={sec:{resumo:1,carga:1,cat:1,modelo:1,part:1,minj:1,dm:1,jogos:1,sessoes:0,comissao:1},tab:false,atl:[]};
+const SECS=[['resumo','Resumo em números'],['carga','Carga de treino por semana'],['cat','Distribuição por categoria'],['modelo','Modelo de jogo trabalhado'],['part','Participação nos treinos'],['minj','Minutos em jogo'],['dm','Departamento médico'],['jogos','Jogos e resultados'],['sessoes','Registro das sessões'],['comissao','Comissão técnica (com fotos)']];
 function abasPeriodo(a,b){const R=calc(a,b);const cs=catOrder(R);const lista=S.atleta.filter(x=>R.atl[x.id]||x.status!=='inativo').sort(byAtl);
  const head=['Atleta','Posição','Sessões','Total sessões','% sessões','Min treino','Jogos','Titular','Min jogo'];cs.forEach(c=>head.push(`${c} sessões (de ${R.cat[c].ses})`,`${c} %`,`${c} min`));
  const atl=[head].concat(lista.map(x=>{const r=R.atl[x.id]||{ses:0,min:0,cat:{},jogos:0,tit:0,minJ:0};const l=[nomeA(x),x.posicao||'',r.ses,R.nSes,pct(r.ses,R.nSes),r.min,r.jogos,r.tit,r.minJ];cs.forEach(c=>{const y=r.cat[c]||{ses:0,min:0};l.push(y.ses,pct(y.ses,R.cat[c].ses),y.min)});return l}));
@@ -1386,27 +1424,33 @@ function vRel(){TABS_ALL=!!RB.tg;
  const rowsA=lista.map(a=>({a,r:R.atl[a.id]||{ses:0,min:0,cat:{},jogos:0,tit:0,minJ:0,rel:0,aus:{}}}));repData={R,rowsA,cs};
  const on=k=>RB.sec[k];const ls=S.lesao.filter(l=>l.data>=fR.a&&l.data<=fR.b&&(!filt||filt.has(l.atleta)));
  const wk=cargaSemanal(fR.a,fR.b,diff(fR.a,fR.b)<=14);const subs=Object.values(R.sub).sort((a,b)=>b.min-a.min).slice(0,12);
- const part=[...rowsA].sort((x,y)=>y.r.ses-x.r.ses);const mj=rowsA.filter(x=>x.r.minJ>0).sort((x,y)=>y.r.minJ-x.r.minJ);const totJ=R.jogos.reduce((s,j)=>s+(j.duracao||90),0);
+ const part=rowsA.filter(x=>x.r.ses>0).sort((x,y)=>y.r.ses-x.r.ses);const mj=rowsA.filter(x=>x.r.minJ>0).sort((x,y)=>y.r.minJ-x.r.minJ);const totJ=R.jogos.reduce((s,j)=>s+(j.duracao||90),0);
  const pa={};ls.forEach(l=>pa[l.atleta]=(pa[l.atleta]||0)+diasFora(l));const pak=Object.keys(pa).sort((a,b)=>pa[b]-pa[a]).slice(0,12);
+ const tec=TRAB.treinador||{};let ns=0;const sec=t=>`<h2 class="rsec"><i>${++ns}</i>${t}</h2>`;
+ const F={carga:on('carga')&&R.minTot>0,cat:on('cat')&&cs.length>0,modelo:on('modelo')&&subs.length>0,part:on('part')&&part.length>0,minj:on('minj')&&mj.length>0,dm:on('dm')&&ls.length>0};
+ const anyTr=on('carga')||on('cat')||on('modelo')||on('part');const usadosJ=rowsA.filter(x=>x.r.jogos>0).length;
+ const trS=!anyTr?'':sec('Treino')+(R.nSes?`<div class="cgrid">${F.carga?chartBox('rc1','Carga de treino','Minutos por '+(diff(fR.a,fR.b)<=14?'dia':'semana')+', por categoria',280):''}${F.cat?chartBox('rc2','Distribuição por categoria','% do tempo de treino',hN(cs.length)):''}${F.modelo?chartBox('rc3','Modelo de jogo trabalhado','Minutos por subprincípio (12 mais trabalhados)',hN(subs.length)):''}${F.part?chartBox('rc4','Participação nos treinos',`% das ${R.nSes} sessões realizadas`,hN(part.length)):''}</div>`:'<div class="rnote">Nenhuma sessão de treino realizada no período. As sessões entram aqui quando marcadas como “realizada”.</div>');
+ const jgS=!(on('minj')||on('jogos'))?'':sec('Jogos')+(R.jogos.length?`${F.minj?`<div class="cgrid" style="grid-template-columns:1fr">${chartBox('rc5','Minutos em jogo',`${R.jogos.length} jogos · ${totJ.toLocaleString('pt-BR')}′ possíveis · com acréscimos`,hN(mj.length))}</div>`:''}${on('jogos')?`<div class="list" style="margin-top:12px">${[...R.jogos].sort((a,b)=>a.data.localeCompare(b.data)).map(jrow).join('')}</div>`:''}`:'<div class="rnote">Nenhum jogo realizado no período.</div>');
+ const dmS=!on('dm')?'':sec('Departamento médico')+(F.dm?`<div class="cgrid" style="grid-template-columns:1fr">${chartBox('rc6','Dias perdidos por atleta',`${ls.length} lesão(ões) no período`,hN(pak.length))}</div>`:'<div class="rnote">Nenhuma lesão registrada no período.</div>');
+ const coS=!on('comissao')||!(tec.nome||(TRAB.comissao||[]).length)?'':sec('Comissão técnica')+`<div class="staff">${tec.nome?`<div class="tec">${av({nome:tec.nome,foto:tec.foto})}<b>${esc(tec.nome)}</b><small>Treinador</small></div>`:''}${(TRAB.comissao||[]).map(c=>`<div>${av({nome:c.nome,foto:c.foto})}<b>${esc(c.nome)}</b><small>${esc(c.funcao||'Comissão técnica')}</small></div>`).join('')}</div>`;
  main.innerHTML=`<div class="rb"><aside class="noprint">
- <div class="panel pad"><h3>Período</h3><select class="inp" id="rc" style="width:100%;margin-bottom:8px"><option value="">Escolher ciclo…</option>${cyc.map(c=>`<option value="${c.id}">${c.nivel==='macro'?'':c.nivel==='meso'?'· ':'·· '}${esc(c.nome)}</option>`).join('')}<option value="mes">Mês atual</option><option value="ano">Ano atual</option></select><div class="row"><input type="date" class="inp" id="ra" value="${fR.a}" style="flex:1"><input type="date" class="inp" id="rbb" value="${fR.b}" style="flex:1"></div></div>
+ <div class="panel pad"><h3>Período</h3><select class="inp" id="rc" style="width:100%;margin-bottom:8px"><option value="">Escolher ciclo…</option>${cyc.map(c=>`<option value="${c.id}">${c.nivel==='macro'?'':c.nivel==='meso'?'· ':'·· '}${esc(c.nome)}</option>`).join('')}<option value="mes">Mês atual</option><option value="ano">Ano atual</option></select><div class="dts"><label>De<input type="date" class="inp" id="ra" value="${fR.a}"></label><label>Até<input type="date" class="inp" id="rbb" value="${fR.b}"></label></div></div>
  <div class="panel pad"><h3>O que entra</h3>${SECS.map(([k,t])=>`<label class="ck"><input type="checkbox" data-sec="${k}" ${on(k)?'checked':''}>${t}</label>`).join('')}<label class="ck" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><input type="checkbox" id="rrot" ${ROT?'checked':''}>Rótulos de dados nos gráficos</label><label class="ck"><input type="checkbox" id="rtg" ${RB.tg?'checked':''}>Tabela abaixo de cada gráfico</label><label class="ck"><input type="checkbox" id="rtab" ${RB.tab?'checked':''}>Tabelas detalhadas (atletas por categoria)</label></div>
  <div class="panel pad"><h3>Atletas</h3><select class="inp" id="rat" multiple size="8" style="width:100%;height:auto">${S.atleta.filter(a=>a.status!=='inativo').sort(byAtl).map(a=>`<option value="${a.id}" ${RB.atl.includes(a.id)?'selected':''}>${esc((a.posicao?a.posicao+' · ':'')+nomeA(a))}</option>`).join('')}</select><div class="muted sm" style="margin-top:6px">${RB.atl.length?RB.atl.length+' selecionados · ':'Todos · '}Ctrl/⌘ para escolher vários</div>${RB.atl.length?'<button class="btn s g" id="rall">Voltar para todos</button>':''}</div>
  <div class="row"><button class="btn p" data-act="print" style="flex:1">PDF</button><button class="btn" data-act="xlsRel" style="flex:1">Excel</button></div></aside>
- <div><div class="repcab"><div class="teamhd">${crestH(ownTeam(),'md')}<div><b>${esc(nomeEq())}</b><div class="muted sm">${TRAB.treinador&&TRAB.treinador.nome?'Téc. '+esc(TRAB.treinador.nome):''}</div></div></div></div>
- ${top(`Relatório · ${esc(fR.lab||'Período')}`,`${fd(fR.a)} a ${fd(fR.b)}${filt?` · ${filt.size} atletas selecionados`:''} · emitido em ${fd(h)}`,'')}
- ${on('resumo')?`<div class="kpis">${[[R.nSes,'sessões realizadas'],[R.minTot.toLocaleString('pt-BR'),'minutos de treino'],[`${R.v}-${R.e}-${R.d}`,`V-E-D · gols ${R.gp}–${R.gc}`],[ls.length,'lesões no período']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>`:''}
- <div class="cgrid">${on('carga')?chartBox('rc1','Carga de treino','Minutos por '+(diff(fR.a,fR.b)<=14?'dia':'semana')+', por categoria',280):''}${on('cat')&&cs.length?chartBox('rc2','Distribuição por categoria','% do tempo de treino',hN(cs.length)):''}${on('modelo')&&subs.length?chartBox('rc3','Modelo de jogo trabalhado','Minutos por subprincípio (12 mais trabalhados)',hN(subs.length)):''}${on('part')&&part.length?chartBox('rc4','Participação nos treinos',`% das ${R.nSes} sessões realizadas`,hN(part.length)):''}${on('minj')&&mj.length?chartBox('rc5','Minutos em jogo',`${R.jogos.length} jogos · ${totJ.toLocaleString('pt-BR')}′ possíveis`,hN(mj.length)):''}${on('dm')&&ls.length?chartBox('rc6','Departamento médico','Dias perdidos por atleta',hN(pak.length)):''}</div>
- ${on('jogos')&&R.jogos.length?`<div class="sec"><h2 style="margin-bottom:10px">Jogos e resultados</h2><div class="list">${[...R.jogos].sort((a,b)=>a.data.localeCompare(b.data)).map(jrow).join('')}</div></div>`:''}
- ${RB.tab?`<div class="sec"><h2>Participação por atleta</h2><p class="muted sm" style="margin:0 0 10px">Em cada categoria: sessões em que participou / sessões que tiveram a categoria, % e minutos.</p><div class="panel scroll"><table><thead><tr><th>Atleta</th><th>Pos</th><th class="r">Sessões</th><th class="r">%</th><th class="r">Min treino</th><th class="r">Jogos (tit.)</th><th class="r">Min jogo</th>${cs.map(c=>`<th class="r">${esc(c)}<br><span style="font-weight:400">de ${R.cat[c].ses}</span></th>`).join('')}</tr></thead><tbody>${rowsA.map(({a,r})=>`<tr><td style="white-space:nowrap">${esc(nomeA(a))}</td><td>${esc(a.posicao||'')}</td><td class="r">${r.ses}/${R.nSes}</td><td class="r"><b>${pct(r.ses,R.nSes)}%</b></td><td class="r">${r.min.toLocaleString('pt-BR')}</td><td class="r">${r.jogos} (${r.tit})</td><td class="r">${r.minJ.toLocaleString('pt-BR')}</td>${cs.map(c=>{const x=r.cat[c];return `<td class="r">${x?`${x.ses} · ${pct(x.ses,R.cat[c].ses)}%<br><span class="muted">${x.min}′</span>`:'—'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`:''}
- ${on('sessoes')?`<div class="sec"><h2 style="margin-bottom:10px">Registro das sessões</h2><div class="panel scroll"><table class="stack"><thead><tr><th>Data</th><th>Dia</th><th>Tema</th><th class="r">Min</th><th class="r">Atletas</th><th>Tarefas</th></tr></thead><tbody>${R.ses.sort((a,b)=>a.data.localeCompare(b.data)).map(s=>`<tr><td>${fd(s.data)}</td><td>${esc(s.md||'')}</td><td>${esc(s.tema||s.tipo||'')}</td><td class="r">${durS(s)}</td><td class="r">${atlsS(s).size}</td><td class="sm">${esc((s.itens||[]).map(i=>info(i).nome).join(' · '))}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+ <div><div class="rephd">${crestH(ownTeam(),'md')}<div class="rt"><div class="ey">${esc(nomeEq())} · Relatório da comissão técnica</div><h1>${esc(fR.lab||'Período')}</h1><div class="pp">${fd(fR.a)} a ${fd(fR.b)}${filt?` · ${filt.size} atletas selecionados`:''} · emitido em ${fd(h)}</div></div>${tec.nome?`<div class="tc"><div><span>Treinador</span><b>${esc(tec.nome)}</b></div>${av({nome:tec.nome,foto:tec.foto})}</div>`:''}</div>
+ ${on('resumo')?`<div class="kpis">${[[R.nSes,'sessões realizadas'],[R.minTot.toLocaleString('pt-BR')+'′','minutos de treino'],[R.jogos.length,`jogos · ${usadosJ} atletas utilizados`],[`${R.v}-${R.e}-${R.d}`,`V-E-D · gols ${R.gp}–${R.gc}`],[ls.length,'lesões no período']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>`:''}
+ ${trS}${jgS}${dmS}
+ ${RB.tab?`<div>${sec('Participação por atleta')}<p class="muted sm" style="margin:0 0 10px">Em cada categoria: sessões em que participou / sessões que tiveram a categoria, % e minutos.</p><div class="panel scroll"><table><thead><tr><th>Atleta</th><th>Pos</th><th class="r">Sessões</th><th class="r">%</th><th class="r">Min treino</th><th class="r">Jogos (tit.)</th><th class="r">Min jogo</th>${cs.map(c=>`<th class="r">${esc(c)}<br><span style="font-weight:400">de ${R.cat[c].ses}</span></th>`).join('')}</tr></thead><tbody>${rowsA.map(({a,r})=>`<tr><td style="white-space:nowrap">${avT(a)}${esc(nomeA(a))}</td><td>${esc(a.posicao||'')}</td><td class="r">${r.ses}/${R.nSes}</td><td class="r"><b>${pct(r.ses,R.nSes)}%</b></td><td class="r">${r.min.toLocaleString('pt-BR')}</td><td class="r">${r.jogos} (${r.tit})</td><td class="r">${r.minJ.toLocaleString('pt-BR')}</td>${cs.map(c=>{const x=r.cat[c];return `<td class="r">${x?`${x.ses} · ${pct(x.ses,R.cat[c].ses)}%<br><span class="muted">${x.min}′</span>`:'—'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`:''}
+ ${on('sessoes')?`<div>${sec('Registro das sessões')}<div class="panel scroll"><table class="stack"><thead><tr><th>Data</th><th>Dia</th><th>Tema</th><th class="r">Min</th><th class="r">Atletas</th><th>Tarefas</th></tr></thead><tbody>${R.ses.sort((a,b)=>a.data.localeCompare(b.data)).map(s=>`<tr><td>${fd(s.data)}</td><td>${esc(s.md||'')}</td><td>${esc(s.tema||s.tipo||'')}</td><td class="r">${durS(s)}</td><td class="r">${atlsS(s).size}</td><td class="sm">${esc((s.itens||[]).map(i=>info(i).nome).join(' · '))}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+ ${coS}
  </div></div>`;
- if(on('carga'))barStack('rc1',wk.labels,wk.series,{suf:' min'});
- if(on('cat')&&cs.length)barH('rc2',cs,cs.map(k=>pct(R.cat[k].min,R.minTot)),{suf:'%',max:100,cores:cs.map(catCor),extra:i=>` · ${R.cat[cs[i]].min} min em ${R.cat[cs[i]].ses} sessões`});
- if(on('modelo')&&subs.length)barH('rc3',subs.map(x=>x.sub||x.principio),subs.map(x=>x.min),{suf:' min',cores:CAT_COR[6],extra:i=>` · ${subs[i].momento} › ${subs[i].principio}`});
- if(on('part')&&part.length)barH('rc4',part.map(x=>nomeA(x.a)),part.map(x=>pct(x.r.ses,R.nSes)),{suf:'%',max:100,extra:i=>` · ${part[i].r.ses} de ${R.nSes} · ${part[i].r.min} min`});
- if(on('minj')&&mj.length)barH('rc5',mj.map(x=>nomeA(x.a)),mj.map(x=>x.r.minJ),{suf:'′',max:totJ||undefined,cores:CAT_COR[0],extra:i=>` · ${pct(mj[i].r.minJ,totJ)}% · ${mj[i].r.jogos} jogos (${mj[i].r.tit} tit.)`});
- if(on('dm')&&ls.length)barH('rc6',pak.map(i=>nomeA(atl(i))),pak.map(i=>pa[i]),{suf:' d',cores:CAT_COR[7]});
+ if(R.nSes&&F.carga)barStack('rc1',wk.labels,wk.series,{suf:' min'});
+ if(R.nSes&&F.cat)barH('rc2',cs,cs.map(k=>pct(R.cat[k].min,R.minTot)),{suf:'%',max:100,cores:cs.map(catCor),extra:i=>` · ${R.cat[cs[i]].min} min em ${R.cat[cs[i]].ses} sessões`});
+ if(R.nSes&&F.modelo)barH('rc3',subs.map(x=>x.sub||x.principio),subs.map(x=>x.min),{suf:' min',cores:CAT_COR[6],extra:i=>` · ${subs[i].momento} › ${subs[i].principio}`});
+ if(R.nSes&&F.part)barH('rc4',part.map(x=>nomeA(x.a)),part.map(x=>pct(x.r.ses,R.nSes)),{suf:'%',max:100,extra:i=>` · ${part[i].r.ses} de ${R.nSes} · ${part[i].r.min} min`});
+ if(R.jogos.length&&F.minj)barH('rc5',mj.map(x=>nomeA(x.a)),mj.map(x=>x.r.minJ),{suf:'′',max:totJ||undefined,cores:CAT_COR[0],extra:i=>` · ${pct(mj[i].r.minJ,totJ)}% · ${mj[i].r.jogos} jogos (${mj[i].r.tit} tit.)`});
+ if(F.dm)barH('rc6',pak.map(i=>nomeA(atl(i))),pak.map(i=>pa[i]),{suf:' d',cores:CAT_COR[7]});
  TABS_ALL=false;const rtg=$('#rtg');if(rtg)rtg.onchange=e=>{RB.tg=e.target.checked;vRel()};
  const upd=()=>{fR={a:$('#ra').value,b:$('#rbb').value,lab:'Período personalizado'};vRel()};$('#ra').onchange=upd;$('#rbb').onchange=upd;
  $('#rc').onchange=e=>{const v=e.target.value;if(v==='mes'){const d=pd(h);fR={a:h.slice(0,7)+'-01',b:ymd(new Date(d.getFullYear(),d.getMonth()+1,0)),lab:d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}}else if(v==='ano')fR={a:h.slice(0,4)+'-01-01',b:h.slice(0,4)+'-12-31',lab:'Ano '+h.slice(0,4)};else{const c=S.ciclo.find(x=>x.id===v);if(!c)return;fR={a:c.inicio,b:c.fim,lab:c.nome}}vRel()};
@@ -1493,7 +1537,7 @@ function vTrabalho(){
  const t=TRAB,st=statsT(t),tec=t.treinador||{};const lista=[...ALL.trabalho].sort((a,b)=>(b.id===L.trabAtual)-(a.id===L.trabAtual)||(b.inicio||'').localeCompare(a.inicio||''));
  main.innerHTML=`${demoBan()}${top('Trabalhos','Cada trabalho reúne time, treinador, comissão, modelo de jogo e tudo o que foi registrado no período. Ao trocar de time ou de treinador, o anterior fica arquivado e continua consultável.',`<button class="btn p" data-act="novoTrab">Iniciar novo trabalho</button>`)}
  <div class="panel pad"><div class="trabhd"><div class="teamhd">${crestH({nome:nomeT(t),logo:t.time&&t.time.logo})}<div><div class="muted sm">${t.id===L.trabAtual?'Trabalho atual':'Trabalho arquivado'} · ${periodoT(t)}</div><h1 style="font-size:34px">${esc(nomeT(t))}</h1><div class="muted sm">${esc([t.time&&t.time.sub,t.time&&t.time.espnId?'jogos via '+FONTE.nome(t.time.espnId):'sem vínculo com a base de jogos'].filter(Boolean).join(' · '))}</div></div></div><button class="btn" data-act="editTrab" data-id="${t.id}">Editar dados</button></div>
- <div class="com"><div class="coach" style="grid-column:span 2;border-color:var(--ink)">${av({nome:tec.nome,foto:tec.foto},1)}<span><small>Treinador</small><b style="font:700 22px var(--cond)">${esc(tec.nome||'Não definido')}</b></span></div>${(t.comissao||[]).map(c=>`<div><small>${esc(c.funcao||'Comissão')}</small>${esc(c.nome)}</div>`).join('')}</div>
+ <div class="com"><div class="coach" style="grid-column:span 2;border-color:var(--ink)">${av({nome:tec.nome,foto:tec.foto},1)}<span><small>Treinador</small><b style="font:700 22px var(--cond)">${esc(tec.nome||'Não definido')}</b></span></div>${(t.comissao||[]).map(c=>`<div class="row" style="gap:10px;flex-wrap:nowrap">${av({nome:c.nome,foto:c.foto})}<span><small>${esc(c.funcao||'Comissão')}</small>${esc(c.nome)}</span></div>`).join('')}</div>
  <div class="kpis" style="margin:16px 0 0">${[[st.ses,'sessões realizadas'],[`${st.v}-${st.e}-${st.d}`,'V-E-D'],[st.atl,'atletas ativos'],[st.tar,'tarefas no banco'],[nSubs(t),'subprincípios no modelo']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>${t.obs?`<p class="muted" style="white-space:pre-wrap">${esc(t.obs)}</p>`:''}</div>
  <div class="sec"><h2>Histórico de trabalhos</h2><div class="list">${lista.map(x=>{const s=statsT(x);return `<div class="li" style="grid-template-columns:44px minmax(0,1fr) auto;cursor:default">${crestH({nome:nomeT(x),logo:x.time&&x.time.logo},'sm')}<div><h3>${esc(nomeT(x))}</h3><div class="meta sm muted"><span>Téc. ${esc(x.treinador&&x.treinador.nome||'—')}</span><span>${periodoT(x)}</span><span>${s.ses} sessões</span><span>${s.j} jogos (${s.v}V ${s.e}E ${s.d}D)</span></div></div><div class="row">${x.id===L.trabAtual?'<span class="st ok">Atual</span>':'<span class="st wa">Arquivado</span>'}${x.id===TRAB.id?'<span class="muted sm">aberto</span>':`<button class="btn s" data-act="abrirT" data-id="${x.id}">Abrir</button>`}</div></div>`}).join('')}</div></div>`;
 }
@@ -1514,11 +1558,12 @@ function editTrab(id,novo){
  <div class="blk"><div class="fg">${txa('Observações','obs',o.obs)}</div></div>`,
  `<div class="row">${!novo&&id!==L.trabAtual?'<button class="btn d" data-del>Excluir trabalho</button>':''}</div><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn p" data-save>${novo?'Arquivar atual e iniciar':'Salvar'}</button></div>`,760);
  const hd=()=>{$('#tthd',m).innerHTML=`${crestH({nome:$('[name=nome]',m).value||o.time.nome,logo:$('[name=logo]',m).value})}<div><h2>${esc($('[name=nome]',m).value||o.time.nome||'Sem nome')}</h2><div class="muted sm">${o.time.espnId?FONTE.nome(o.time.espnId)+' · ID '+esc(String(o.time.espnId).replace(/^af/,''))+(o.time.sub?' · '+esc(o.time.sub):''):'Sem vínculo com a base de jogos (minutagem automática desligada)'}</div></div>`};
- const drawC=()=>{$('#com',m).innerHTML=o.comissao.map((c,i)=>`<div class="fg" data-ci="${i}"><label class="f w2">Nome<input data-cf="nome" value="${esc(c.nome)}"></label><label class="f">Função<input data-cf="funcao" list="dlfun" value="${esc(c.funcao)}"></label><div style="align-self:end"><button type="button" class="btn s g d" data-rmc="${i}">Remover</button></div></div>`).join('')||'<span class="muted sm">Ninguém cadastrado.</span>'};
+ const drawC=()=>{$('#com',m).innerHTML=o.comissao.map((c,i)=>`<div class="fg" data-ci="${i}" style="grid-template-columns:auto minmax(0,2fr) minmax(0,1fr) auto"><label class="cfoto" title="Foto" style="align-self:end;cursor:pointer">${av({nome:c.nome||'?',foto:c.foto},1)}<input type="file" accept="image/*" hidden data-cup="${i}"></label><label class="f">Nome<input data-cf="nome" value="${esc(c.nome)}"></label><label class="f">Função<input data-cf="funcao" list="dlfun" value="${esc(c.funcao)}"></label><div style="align-self:end"><button type="button" class="btn s g d" data-rmc="${i}">Remover</button></div></div>`).join('')||'<span class="muted sm">Ninguém cadastrado.</span>'};
  hd();drawC();
  $('[name=nome]',m).oninput=hd;$('[name=logo]',m).oninput=hd;
  $('#tup',m).onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const smb=await shrink(f,400,.8);o.treinador.foto=await DB.upload(new File([smb],'tec.jpg',{type:'image/jpeg'}));$('#tav',m).innerHTML=av({nome:o.treinador.nome,foto:o.treinador.foto},1)}catch(err){toast(err.message)}};
  m.addEventListener('input',e=>{const c=e.target.closest('[data-ci]');if(c&&e.target.dataset.cf)o.comissao[+c.dataset.ci][e.target.dataset.cf]=e.target.value});
+ m.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.dataset.cup;if(i==null)return;const f=e.target.files[0];if(!f)return;try{const smb=await shrink(f,400,.8);o.comissao[+i].foto=await DB.upload(new File([smb],'com.jpg',{type:'image/jpeg'}));drawC()}catch(err){toast(err.message)}});
  m.addEventListener('click',async e=>{const t=e.target;
   if(t.closest('[data-addc]')){o.comissao.push({nome:'',funcao:''});drawC();const ins=$$('[data-cf=nome]',m);ins[ins.length-1].focus();return}
   const rc=t.closest('[data-rmc]');if(rc){o.comissao.splice(+rc.dataset.rmc,1);drawC();return}
@@ -1595,7 +1640,7 @@ ACT.mdTexto=()=>{const M=TRAB.modelo||[];const m=modal('Estrutura do modelo em t
 function vAjustes(){
  main.innerHTML=`${top('Ajustes','Listas, conexão e backup. Time, treinador e modelo de jogo ficam em Trabalhos e Modelo de jogo.')}
  <div class="two"><div class="panel pad"><h2>Listas</h2><p class="muted sm">As opções que aparecem nos menus do sistema. Uma por linha; valem para todos os trabalhos. Mudar aqui não apaga nada já lançado.</p><div class="fg" id="lf" style="grid-template-columns:1fr">${['categorias','tiposSessao','posicoes','competicoes'].map(k=>`<label class="f">${{categorias:'Categorias de tarefa',tiposSessao:'Tipos de sessão',posicoes:'Posições',competicoes:'Competições'}[k]}<span class="lh">${{categorias:'Classificam cada tarefa do banco (Técnico, Tático, Físico, Bola parada…). Definem as cores no calendário e no quadro do microciclo, e geram os números do relatório, ex.: “12% do tempo foi bola parada”. A ordem define a cor de cada uma.',tiposSessao:'Aparecem ao criar uma sessão (Treino, Recuperação, Ativação pré-jogo…). Servem para separar no relatório o que foi treino, recuperação ou avaliação.',posicoes:'Siglas usadas no cadastro do atleta. Agrupam o elenco e filtram a minutagem e os relatórios.',competicoes:'Sugestões ao lançar um jogo à mão. Jogos sincronizados já chegam com o nome da competição.'}[k]}</span><textarea name="${k}" style="min-height:${k==='categorias'?170:110}px">${esc(L[k].join('\n'))}</textarea></label>`).join('')}</div><div style="margin-top:12px"><button class="btn p" data-act="salvaListas">Salvar listas</button></div></div>
- <div style="display:flex;flex-direction:column;gap:22px"><div class="panel pad"><h2>Fonte dos jogos</h2><p class="sm" style="margin-top:0">Base aberta, gratuita e sem cadastro: calendário, placares, escudos, escalações e minutos (com acréscimos) das principais ligas e copas do mundo, incluindo Paulista, Carioca, Gaúcho e Mineiro.</p><p class="muted sm" style="margin-bottom:0">Competição que não vier (ex.: Paranaense): lance o jogo e use a <b>Súmula rápida</b> dentro dele; os minutos são calculados na hora.</p></div>
+ <div style="display:flex;flex-direction:column;gap:22px"><div class="panel pad"><h2>Fonte dos jogos</h2><p class="sm" style="margin-top:0"><b>ESPN</b>, gratuita e sem cadastro: calendário, placares, escudos, escalações e minutos (com acréscimos) das principais ligas e copas do mundo, incluindo Paulista, Carioca, Gaúcho e Mineiro.</p><p class="muted sm" style="margin-bottom:0">Competição que não vier (ex.: Paranaense): lance o jogo e use a <b>Súmula rápida</b> dentro dele; os minutos são calculados na hora.</p></div>
  <div class="panel pad"><h2>Gráficos</h2><label class="ck"><input type="checkbox" id="rotck" ${ROT?'checked':''}>Mostrar rótulos de dados (valores nas barras e pontos)</label><p class="muted sm" style="margin-bottom:0">Cada gráfico também tem o botão “Tabela” com os números.</p></div>
  <div class="panel pad"><h2>Conexão</h2><p class="sm">${ONLINE?'<span class="st ok">Online</span> Dados no Supabase, compartilhados entre aparelhos e usuários.':'<span class="st wa">Modo local</span> Dados só neste navegador. Preencha para usar online (ou direto no index.html).'}</p>
  <div class="fg" style="grid-template-columns:1fr">${fld('Supabase URL','u',URL_,'url','placeholder="https://xxxx.supabase.co" id="cu"')}${fld('Chave anon public','k',KEY_,'text','id="ck"')}</div><div class="row" style="margin-top:12px"><button class="btn" data-act="salvaCfg">Conectar</button>${ONLINE?'<button class="btn" data-act="sair">Sair da conta</button>':''}</div><p class="muted sm" style="margin-bottom:0">Base aberta: ${ESPN.via==='proxy'?'via função do Supabase':'acesso direto'} · <button class="btn s g" data-act="limpaCache">limpar cache de jogos</button></p></div>

@@ -42,7 +42,7 @@ O escudo e a cor do clube passam a valer no sistema inteiro. Nome, cor e escudo 
 
 A tela **Minutagem** e o botão **Jogos › Sincronizar jogos** buscam os jogos do time em **todas as competições** (liga, copa, continental), a partir da data escolhida, e calculam os minutos de cada atleta **com acréscimos**: relacionado, titular, entrou, não jogou, minutos e % dos minutos possíveis.
 
-A fonte é a **base aberta**: grátis, sem cadastro e sem chave. Cobre as principais ligas e copas do mundo, incluindo Paulista, Carioca, Gaúcho e Mineiro.
+A fonte é a **ESPN**: grátis, sem cadastro e sem chave. Cobre as principais ligas e copas do mundo, incluindo Paulista, Carioca, Gaúcho e Mineiro.
 
 **Competição sem cobertura (ex.: Paranaense):** lance o jogo em **Jogos › Novo jogo** e use a **Súmula rápida**: marque titulares e banco, as substituições e expulsões (minuto + acréscimo) e os acréscimos de cada tempo. Os minutos de todos são calculados na hora, do mesmo jeito que na sincronização.
 
