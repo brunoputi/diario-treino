@@ -1,0 +1,108 @@
+# Diário de Treino — guia de instalação (custo zero)
+
+Sistema web para registrar treinos técnicos, táticos e físicos, presença e minutos por atleta, jogos, periodização (macro › meso › micro) e gerar relatórios. Funciona no computador e no celular.
+
+**Arquitetura (tudo gratuito):**
+- **Site:** GitHub Pages (hospeda o `index.html`).
+- **Banco + fotos/vídeos + login:** Supabase, plano Free.
+- **Regra importante:** crie o Supabase e o GitHub **no e-mail do cliente**. Assim os dados são dele, você não paga nada e não fica responsável pela conta. Peça para te adicionar como membro (Supabase > Organization > Members) para dar suporte.
+
+Tempo total: ~30 minutos.
+
+---
+
+## 1. Banco de dados (Supabase)
+
+1. Acesse supabase.com → *Start your project* → entre com o e-mail do cliente.
+2. *New project* → nome `diario-treino`, senha forte (guarde), região **South America (São Paulo)**.
+3. Menu **SQL Editor** → *New query* → cole todo o conteúdo de `schema.sql` → **Run**.
+4. Menu **Authentication › Sign In / Providers** → em *Email*, **desative "Allow new users to sign up"** (ninguém de fora cria conta).
+5. **Authentication › Users** → *Add user › Create new user* → e-mail e senha de cada pessoa da comissão (marque *Auto Confirm User*).
+6. **Authentication › URL Configuration** → *Site URL* = endereço do site (passo 2.5). Necessário para o "Esqueci a senha".
+7. **Project Settings › API** → copie **Project URL** e a chave **anon public**.
+
+## 2. Site (GitHub Pages)
+
+1. Crie conta em github.com (e-mail do cliente) → *New repository* → nome `diario-treino`, **Public** → *Create*.
+2. Abra `index.html` num editor de texto, procure por `const CONFIG` (perto do início do `<script>`) e cole:
+   ```js
+   const CONFIG = { url: 'https://SEU-PROJETO.supabase.co', key: 'SUA-CHAVE-ANON' };
+   ```
+   A chave *anon* pode ficar pública: quem protege os dados é o login + as regras do `schema.sql`. **Nunca** use a chave `service_role`.
+3. No repositório: *Add file › Upload files* → envie `index.html`, a pasta `.github` e a pasta `supabase` → *Commit*.
+4. *Settings › Pages* → *Source: Deploy from a branch* → `main` / `root` → *Save*.
+5. Em ~1 min o site fica em `https://USUARIO.github.io/diario-treino/`.
+
+## 3. Definir o trabalho (time, treinador, escudo, cores)
+
+No sistema: **Trabalhos › Editar dados** (ou toque no escudo no alto do menu) → informe o treinador, a comissão e use **Buscar time no ESPN** → digite o nome (ex.: "Athletico") → escolha a equipe certa. A linha abaixo do nome separa profissional, sub-20 e feminino.
+O escudo e a cor do clube passam a valer no sistema inteiro. Nome, cor e escudo podem ser ajustados à mão na mesma tela.
+
+## 4. Minutagem pelo ESPN (função de apoio)
+
+A tela **Minutagem** busca no ESPN os jogos de qualquer time, em **todas as competições** (liga, copa, continental), a partir da data escolhida, e calcula os minutos de cada atleta: relacionado, titular, entrou, não jogou, minutos e % dos minutos possíveis, separados por competição. Também mostra a sequência dos últimos jogos.
+
+- **Seu time:** o botão **"Salvar jogos e elenco no sistema"** grava os jogos em *Jogos* (com placar e minutagem) e cadastra no *Elenco* os atletas que ainda não estão lá, ligados ao ID do ESPN. Pode clicar de novo a cada rodada: atualiza sem duplicar. Jogos lançados à mão não são alterados.
+- **Outro time (adversário, observação):** "Trocar time" → a análise aparece na tela, sem gravar nada.
+
+O navegador pode bloquear o acesso direto ao ESPN. Para garantir, publique a função de apoio (uma vez, ~3 min):
+1. Supabase › **Edge Functions** › *Deploy a new function* › **Via Editor**.
+2. Nome: `espn` (exatamente assim).
+3. Apague o código de exemplo, cole o conteúdo de `supabase/functions/espn/index.ts` › **Deploy**.
+O sistema tenta o acesso direto primeiro e usa a função automaticamente se precisar. No plano gratuito, as Edge Functions entram na cota mensal de chamadas, que é muito maior que o uso de uma comissão técnica.
+
+**Limites da fonte:** os dados são do ESPN (cobertura ampla de ligas e copas; estaduais e categorias de base podem faltar). Os minutos estão em base 90′ (acréscimos não contam), calculados pelas substituições e expulsões da súmula do ESPN. Se o ESPN não tiver a escalação de um jogo, ele aparece na contagem como "sem escalação".
+
+## 5. Evitar a pausa do plano gratuito
+
+O Supabase Free pausa o projeto após ~7 dias sem uso (ex.: férias). O arquivo `.github/workflows/manter-ativo.yml` faz um "ping" a cada 3 dias:
+- No repositório: *Settings › Secrets and variables › Actions › New repository secret*:
+  - `SUPABASE_URL` = Project URL
+  - `SUPABASE_KEY` = chave anon public
+- *Actions* → *Manter Supabase ativo* → *Run workflow* para testar (deve ficar verde).
+
+Se mesmo assim pausar: entrar no painel do Supabase e clicar em *Restore* — nada é perdido.
+
+## 6. No celular
+
+Abra o endereço no Safari/Chrome → *Compartilhar › Adicionar à Tela de Início*. Vira um "app". O botão **📷 Foto / vídeo** abre a câmera direto.
+
+---
+
+## Uso no dia a dia (fluxo recomendado)
+
+1. **Trabalhos** → time (ESPN), treinador e comissão. **Modelo de jogo** → monte momentos, princípios e subprincípios, com descrição e comportamentos-chave de cada um ("Ver documento" gera a versão para imprimir). **Ajustes** → categorias e tipos de sessão.
+2. **Minutagem › Salvar jogos e elenco no sistema** cadastra o elenco automaticamente. Alternativa: **Elenco › Colar lista** (`número; nome; posição`).
+3. **Tarefas** → monte o banco de exercícios. Momento, princípio e subprincípio vêm do modelo de jogo em listas encadeadas ("Outro (digitar)" para casos fora do modelo).
+4. **Periodização** → crie o macrociclo da temporada → mesociclos → **"Gerar semanas automaticamente"** cria os microciclos.
+5. **Sessões** → planeje (status *planejada*); depois do treino, ajuste quem faltou, minutos reais e marque *realizada*. Use **Duplicar** para repetir sessões parecidas.
+6. **Jogos** → placar e minutagem.
+7. **Relatórios** → escolha o ciclo ou o período → Imprimir/PDF, CSV para Excel.
+
+**Como os minutos são contados:** cada tarefa tem uma duração; todos os presentes recebem essa duração. Para quem fez menos (ex.: saiu no meio), abra "minutos individuais" e ajuste. O relatório mostra, por atleta: sessões participadas / realizadas (%), minutos, e por categoria (ex.: "Bola parada: 28 de 32 sessões · 88% · 410 min").
+
+Só sessões com status **realizada** e jogos com placar entram nos relatórios.
+
+---
+
+## Limites do plano gratuito (o que vigiar)
+
+| Recurso | Limite Free | Na prática |
+|---|---|---|
+| Banco de dados | 500 MB | Texto ocupa pouco: anos de sessões cabem com folga |
+| Fotos e vídeos | **1 GB** no total, 50 MB por arquivo | Fotos são comprimidas automaticamente (~250 KB). **Vídeo enche rápido**: 1 min de vídeo de celular ≈ 100 MB |
+| Tráfego | 5 GB/mês | Assistir vídeos hospedados no Supabase consome isso |
+| Pausa | após 1 semana sem uso | Resolvido pelo passo 3 |
+| Backup automático | não incluso | Use *Ajustes › Exportar backup* 1×/mês |
+
+**Recomendação para vídeos:** suba no YouTube como *Não listado* (ou Google Drive) e use **"Adicionar link"**. Upload direto só para clipes curtos. Se o clube quiser tudo dentro do sistema, o plano Pro do Supabase (US$ 25/mês, 100 GB) resolve sem mudar nada no código — o cliente paga, não você.
+
+**Privacidade:** as fotos/vídeos ficam em pasta pública com endereço aleatório (impossível de adivinhar, mas quem tiver o link acessa). Os dados (atletas, sessões) exigem login.
+
+## Troca de treinador ou de time
+
+**Trabalhos › Iniciar novo trabalho**: o trabalho atual é arquivado com tudo (sessões, jogos, elenco, relatórios) e um novo começa. Dá para levar o modelo de jogo, o banco de tarefas e, se o time for o mesmo, o elenco. Os trabalhos antigos ficam no histórico e abrem com um toque.
+
+## Backup e migração
+- *Ajustes › Exportar backup* gera um `.json` com tudo; *Importar backup* restaura.
+- O sistema também roda sem Supabase (modo local, num navegador só) — útil para demonstração.
