@@ -216,7 +216,7 @@ details.tbl{margin-top:10px}details.tbl>summary{cursor:pointer;font-weight:600;p
 .prof{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
 .seq{display:flex;gap:3px;align-items:flex-end;height:46px}.seq i{flex:1;max-width:14px;background:var(--acc);border-radius:2px 2px 0 0;min-height:2px}.seq i.b{background:var(--line)}
 .repcab{display:none}
-@media print{.chart{height:230px}.rb{display:block}.rb aside{display:none!important}.repcab{display:block;margin-bottom:8px}.ccard{border-color:#aaa}.cgrid{grid-template-columns:1fr 1fr}#side .crest{box-shadow:none}.subtabs{display:none}}
+@media print{@page{size:A4;margin:12mm}.rb{display:block}.rb aside{display:none!important}.repcab{display:block;margin-bottom:6px}.cgrid{display:block}.ccard{border:1px solid #bbb;margin:0 0 8px;padding:8px 10px;break-inside:avoid;page-break-inside:avoid}.ccard h3{font-size:13px;color:#000}.ccard .sub{font-size:9.5px;color:#444;margin:1px 0 4px}.chart{height:auto!important}.chart canvas{display:none!important}.chart img.chimg{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}.kpis{break-inside:avoid}.score .tm{font-size:10px}.score .pl{font-size:15px}.jrow{padding:5px 8px;break-inside:avoid}.dt b{font-size:15px}.sec{break-inside:auto}.sec>h2{break-after:avoid}#side .crest{box-shadow:none}.subtabs{display:none}}
 </style>
 <div id="ov"></div><div id="ask"></div><div id="toast" role="status"></div><div id="lb"></div>
 
@@ -359,7 +359,7 @@ const DEF={
 const CAT_COR=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#7d8791','#3f8f8f'];
 const catCor=c=>{const i=L.categorias.indexOf(c);return CAT_COR[(i<0?L.categorias.length:i)%CAT_COR.length]};
 const MD=['','MD-6','MD-5','MD-4','MD-3','MD-2','MD-1','MD','MD+1','MD+2','MD+3'];
-const VERSAO='4.0';
+const VERSAO='4.1';
 const SCOPED=['atleta','tarefa','sessao','jogo','ciclo','lesao'];
 const ALL={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[]};
 const S={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[]};
@@ -1179,7 +1179,17 @@ function vRel(){
 }
 ACT.xlsRel=()=>{const ab=abasPeriodo(fR.a,fR.b);const R=repData.R;ab.Resumo=[['Período',`${fd(fR.a)} a ${fd(fR.b)}`],['Equipe',nomeEq()],['Treinador',TRAB.treinador&&TRAB.treinador.nome||''],['Sessões realizadas',R.nSes],['Minutos de treino',R.minTot],['Tarefas aplicadas',R.nTar],['Jogos',R.jogos.length],['V-E-D',`${R.v}-${R.e}-${R.d}`],['Gols',`${R.gp}-${R.gc}`]];
  const ordem={Resumo:ab.Resumo,Atletas:ab.Atletas,Sessoes:ab.Sessoes,'Modelo de jogo':ab['Modelo de jogo'],Jogos:ab.Jogos,'Dep. médico':ab['Dep. médico']};xlsx(`relatorio_${fR.a}_${fR.b}`,ordem)};
-ACT.print=()=>{try{window.print()}catch(e){toast('Impressão bloqueada aqui. Use o site publicado.')}};
+/* impressão: redesenha cada gráfico na largura da folha, com texto escuro, e troca por imagem */
+let PRT=null;
+function prepPrint(){if(PRT||!CHARTS.length)return;PRT=[];const W=720;
+ for(const c of CHARTS){const box=c.canvas.parentNode;if(!box)continue;const h0=box.style.height,hh=box.clientHeight;
+  const sc=c.options.scales||{};Object.values(sc).forEach(s=>{s.ticks=Object.assign(s.ticks||{},{color:'#222',font:{size:11}});s.grid=Object.assign(s.grid||{},{color:'#e4e4e4'})});
+  const lg=c.options.plugins&&c.options.plugins.legend;if(lg&&lg.labels)lg.labels.color='#222';
+  box.style.width=W+'px';c.resize(W,hh);c.update('none');
+  const img=new Image();img.className='chimg';img.alt='';img.src=c.toBase64Image('image/png',1);box.appendChild(img);box.style.width='';PRT.push({box,img,h0})}}
+function undoPrint(){if(!PRT)return;PRT.forEach(p=>{p.img.remove();p.box.style.height=p.h0});PRT=null;go()}
+addEventListener('beforeprint',prepPrint);addEventListener('afterprint',()=>setTimeout(undoPrint,200));
+ACT.print=()=>{prepPrint();setTimeout(()=>{try{window.print()}catch(e){toast('Impressão bloqueada aqui. Use o site publicado.')}},60)};
 
 /* ================= CÁLCULO ================= */
 function calc(a,b){
