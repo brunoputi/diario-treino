@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 5.2 — 31/12/2026
+- Assistências: quando a súmula não traz, o jogo herda a assistência da ESPN (mesmo autor e minuto); a sincronização completa as assistências que faltam em jogos com súmula.
+- Súmula salva no jogo: texto sempre; PDF no Supabase (online) ou neste navegador (modo local). Botão "Ver súmula" na ficha do jogo.
+- Calendário: legenda acima do mês e do ano; nome do adversário e do campeonato inteiros.
+- Disponibilidade: mapa sempre dia a dia (rola para o lado em períodos longos), nome e % fixos; rótulos dos indicadores mais curtos.
+- Minutagem: abre do que está salvo e só busca de novo quando houve jogo desde o último salvamento (ou após 3 dias), sem perder os filtros.
+- Departamento médico: quadros DM e Retorno lado a lado, disponíveis por posição; campos e fases só em Ajustes, num editor de listas (subir, descer, apagar, acrescentar).
+- Relatórios: indicadores do mesmo tamanho com rótulos curtos; comissão numa linha, sem repetir o treinador.
+- Microciclo: jogos e sessões do dia na ordem do horário.
+
 ## 5.1 — 31/12/2026
 - Tema claro por padrão (Ajustes › Aparência: claro, escuro ou igual ao aparelho).
 - Grupos pelo último jogo em linhas, com rótulo G1–G4 em destaque independente da cor do clube; suspenso para o próximo jogo em vermelho (SUSPENSO) e pendurado em amarelo.
