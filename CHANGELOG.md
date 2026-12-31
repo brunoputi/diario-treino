@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 4.7 — 30/12/2026
+- Relatório: resumo em uma linha só, comissão técnica discreta no topo, cada seção presa ao primeiro quadro (sem título solto no fim da página), campo de **Observações** que entra no relatório, botões **Este mês / Mês anterior** e seletor de mês, distribuição por categoria com % e minutos.
+- MD personalizado (ex.: MD+3/MD-4) no quadro do microciclo; dias sem sessão aparecem como "sem sessão" (Folga só quando marcada).
+- Escudos sempre em placa branca, visíveis no tema escuro.
+- Periodização mostra os jogos dentro de cada microciclo e cria a temporada inteira a partir dos jogos do sistema.
+- Jogos: **Colar tabela (estadual)** para lançar de uma vez o calendário de competições que a ESPN não cobre, com busca de escudos.
+- Página do atleta: treino por categoria com total e % de cada categoria.
+- Nomes antigos de competições em inglês convertidos para português.
+
 ## 4.6 — 30/12/2026
 - **MD de cada dia editável** no quadro do microciclo: toque no MD e escolha (MD-6 a MD+3 ou Folga) ou volte ao automático. A escolha vale para o dia todo, atualiza as sessões daquele dia e já vem preenchida ao criar sessão nova.
 - **Relatório redesenhado**: cabeçalho com escudo, período e treinador; seções numeradas (Treino, Jogos, Departamento médico, Comissão técnica); seções sem dados mostram um aviso curto no lugar de gráfico vazio; participação só com quem treinou.
