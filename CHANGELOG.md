@@ -1,5 +1,20 @@
 # Histórico de versões
 
+## 5.1 — 31/12/2026
+- Tema claro por padrão (Ajustes › Aparência: claro, escuro ou igual ao aparelho).
+- Grupos pelo último jogo em linhas, com rótulo G1–G4 em destaque independente da cor do clube; suspenso para o próximo jogo em vermelho (SUSPENSO) e pendurado em amarelo.
+- Fases da lesão configuráveis (padrão DM, FISIO, RTP): mudança de fase com data no registro da lesão, botões "Passar para … hoje"; TRANS virou RTP em todo o sistema.
+- Departamento médico: aba "Campos e fases" e painel em Ajustes para acrescentar, retirar e reordenar fases, tipos, regiões, mecanismos, contextos e lados.
+- Calendário: jogo num cartão único (competição, mando, nome completo, escudos e placar na ordem mandante × visitante com V/E/D); ano com lista de jogos em cada mês.
+- Placar sempre mandante × visitante, com o resultado escrito, nas dicas e fichas.
+- Jogos: V, E e D do mesmo tamanho.
+- Súmula: janela própria para arrastar o PDF (ou colar o texto), com resumo do que foi lido e do que muda em relação à ESPN antes de salvar.
+- Atletas do jogo organizados por situação (titulares, entraram, banco, não relacionados) ou por posição; aviso de origem ESPN ou súmula.
+- Cartões da ESPN também lidos do resumo da partida quando os lances não trazem.
+- Disponibilidade em abas (situação do dia, mapa, mês a mês e semana a semana, por atleta); mapa em grade dia a dia (ou semana a semana em períodos longos) com ordenação.
+- Atleta da base: "+ Atleta da base" na presença da sessão; fica fora do elenco e da conta de disponibilidade.
+- Minutagem abre do que já foi salvo (cache no navegador) e só atualiza sozinha depois de 6 horas.
+
 ## 5.0 — 31/12/2026
 - Início: a semana agora é o próprio quadro do microciclo, editável na tela (MD e atividades); fichas dos resultados ao passar o mouse; grupos do último jogo (G1 titulares, G2 entraram, G3 banco, G4 não relacionados) com foto, suspensos e pendurados para o próximo jogo.
 - Sessão: presença por posição e número da camisa, botões por grupo do último jogo, motivos de ausência configuráveis em Ajustes, DM e transição preenchidos automaticamente a partir do Departamento médico, observação por atleta.
