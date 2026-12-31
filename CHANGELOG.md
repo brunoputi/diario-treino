@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 5.0 — 31/12/2026
+- Início: a semana agora é o próprio quadro do microciclo, editável na tela (MD e atividades); fichas dos resultados ao passar o mouse; grupos do último jogo (G1 titulares, G2 entraram, G3 banco, G4 não relacionados) com foto, suspensos e pendurados para o próximo jogo.
+- Sessão: presença por posição e número da camisa, botões por grupo do último jogo, motivos de ausência configuráveis em Ajustes, DM e transição preenchidos automaticamente a partir do Departamento médico, observação por atleta.
+- Calendário: competição acima do jogo, 🏠 casa / ✈️ fora, ficha do jogo e ficha da sessão ao clicar; anual com empate mais visível.
+- Jogos: filtro de período e competição com vitórias, empates, derrotas, gols e aproveitamento.
+- Súmula como padrão ouro: jogo lançado pela súmula não é sobrescrito pela ESPN; botão de súmula em cada jogo.
+- Disponibilidade com definição científica (Hägglund et al., 2013): mapa por atleta, mês a mês, semana a semana e tabela por atleta.
+- Departamento médico: estudo epidemiológico trazido do projeto Minutagem (incidência por 1.000 h com exposição real, carga de lesão, literatura, linha do tempo, matriz de risco, gravidade, mecanismo, diagnósticos, atletas, exclusão de lesões, CSV e PDF).
+- Cartões: regra por competição (amarelos que suspendem, datas para zerar, "Zerar hoje"); jogos de suspensão editáveis no vermelho.
+- Relatórios: indicadores em uma linha e menu lateral com rolagem própria. Minutagem já abre com o período da temporada.
+
 ## 4.9 — 31/12/2026
 - **Leitor de súmula refeito** e testado com súmulas reais da CBF (Série A) e da FPF (Paranaense). Lê o PDF direto, inclusive o da FPF, que vem com a fonte codificada. Reconhece titulares, reservas, substituições com minuto (inclusive no intervalo), gols, gol contra, gols sofridos, amarelos, vermelhos (direto ou por 2º amarelo, também pós-jogo) e acréscimos. Usa nome, apelido e número da camisa e separa o seu time do adversário.
 - **Cartões e suspensões**: bloco de cartões no jogo e alerta de quem fica suspenso ou pendurado no próximo jogo da competição (regra em Ajustes, padrão 3 amarelos). A ESPN traz os cartões na sincronização.
