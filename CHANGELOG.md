@@ -1,5 +1,17 @@
 # Histórico de versões
 
+## 4.9 — 31/12/2026
+- **Leitor de súmula refeito** e testado com súmulas reais da CBF (Série A) e da FPF (Paranaense). Lê o PDF direto, inclusive o da FPF, que vem com a fonte codificada. Reconhece titulares, reservas, substituições com minuto (inclusive no intervalo), gols, gol contra, gols sofridos, amarelos, vermelhos (direto ou por 2º amarelo, também pós-jogo) e acréscimos. Usa nome, apelido e número da camisa e separa o seu time do adversário.
+- **Cartões e suspensões**: bloco de cartões no jogo e alerta de quem fica suspenso ou pendurado no próximo jogo da competição (regra em Ajustes, padrão 3 amarelos). A ESPN traz os cartões na sincronização.
+- **Goleiros**: gols sofridos por jogo, média e jogos sem sofrer gol. Gols por jogo para os demais.
+- **Página do atleta reorganizada**: números em "Em jogo" e "Treino e saúde", tabela de jogos larga com resultado, gols, cartões e minutos, card do próximo jogo com a situação (disponível, suspenso, pendurado, DM).
+- **Disponibilidade** (novo menu): disponíveis por posição, DM, transição, suspensos, pendurados e ausentes para o dia ou o próximo jogo; evolução semanal e dias fora por atleta.
+- **Comparar atletas** de qualquer time e competição no mesmo período: tabela com o melhor destacado, minutos acumulados e faixa jogo a jogo.
+- **Calendário**: jogos com escudo, placar colorido por resultado e competição; lista e resumo dos jogos do mês; ano colorido por V/E/D; botão "Relatório do mês/ano".
+- **Períodos**: seletor único (trabalho, ano, 90/30 dias, este mês ou qualquer mês) na Minutagem, no relatório, na página do atleta e na disponibilidade. O filtro de mês das Sessões virou lista (o Safari não tem campo de mês: era o quadrado vazio).
+- Fotos e vídeos no trabalho; contador de mídias nas tarefas.
+- Português: "Copa do Brazil", "TBD" e outros nomes da ESPN traduzidos.
+
 ## 4.8 — 30/12/2026
 - **Calendário** (novo menu): mês inteiro com sessões, jogos, MD e barra de categorias por dia, ou o ano inteiro em 12 meses. Clique num dia vazio para criar sessão.
 - **Minutagem do jogo reorganizada**: atletas por posição, com foto e número, botões Fora / Banco / Titular / Entrou e campo de minutos. Titular recebe a duração do jogo automaticamente; ao mudar a duração, os titulares acompanham. Busca por nome.
