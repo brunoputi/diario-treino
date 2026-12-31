@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 4.8 — 30/12/2026
+- **Calendário** (novo menu): mês inteiro com sessões, jogos, MD e barra de categorias por dia, ou o ano inteiro em 12 meses. Clique num dia vazio para criar sessão.
+- **Minutagem do jogo reorganizada**: atletas por posição, com foto e número, botões Fora / Banco / Titular / Entrou e campo de minutos. Titular recebe a duração do jogo automaticamente; ao mudar a duração, os titulares acompanham. Busca por nome.
+- **Ler súmula**: cole o texto ou envie o PDF da súmula (federação, CBF, ge). O sistema reconhece pelo nome os atletas do elenco, titulares, reservas, substituições com minuto, expulsões, acréscimos e gols.
+- **Gols e assistências**: vêm automaticamente da ESPN na sincronização; nos outros jogos, "Colar relatório" reconhece minuto, autor, assistência e tipo (pênalti, falta, cabeça). Aparecem na página do atleta (gols · assistências, G/A por jogo, Excel), nas colunas G e A da minutagem e no gráfico de artilharia do relatório.
+- MD personalizado no formato compacto (MD+3-4, MD-4+3) em uma linha.
+- Ausência "Outro" com campo para escrever o motivo.
+- Minutagem lembra time, período e filtros, e já carrega sozinha ao abrir.
+
 ## 4.7 — 30/12/2026
 - Relatório: resumo em uma linha só, comissão técnica discreta no topo, cada seção presa ao primeiro quadro (sem título solto no fim da página), campo de **Observações** que entra no relatório, botões **Este mês / Mês anterior** e seletor de mês, distribuição por categoria com % e minutos.
 - MD personalizado (ex.: MD+3/MD-4) no quadro do microciclo; dias sem sessão aparecem como "sem sessão" (Folga só quando marcada).
