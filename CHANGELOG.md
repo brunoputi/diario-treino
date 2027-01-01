@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 5.5 — 01/01/2027
+- Mapa do corpo: imagem anatômica frente e costas (corpo.jpg) como padrão para todos que abrirem o sistema; ainda dá para trocar em Ajustes.
+- Questionário por link igual ao do clube: sono, estresse e cansaço de 1 a 7 (com a descrição do sono), dor de 0 a 7 e local da dor por região com lado direito, esquerdo ou ambos.
+
 ## 5.4 — 01/01/2027
 - Performance (menu Equipe): bem-estar, PSE e carga interna, GPS, importação de relatórios e questionário por link.
 - Importar relatórios: lê o PDF de bem-estar pré-treino e o relatório diário de GPS do clube (vários de uma vez), pega o dia e salva em cada atleta; nomes não reconhecidos são associados uma vez e o sistema lembra.
