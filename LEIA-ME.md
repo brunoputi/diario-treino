@@ -13,25 +13,23 @@ Tempo total: ~30 minutos.
 
 ## 1. Banco de dados (Supabase)
 
-1. Acesse supabase.com → *Start your project* → entre com o e-mail do cliente.
-2. *New project* → nome `diario-treino`, senha forte (guarde), região **South America (São Paulo)**.
-3. Menu **SQL Editor** → *New query* → cole todo o conteúdo de `schema.sql` → **Run**.
-4. Menu **Authentication › Sign In / Providers** → em *Email*, **desative "Allow new users to sign up"** (ninguém de fora cria conta).
-5. **Authentication › Users** → *Add user › Create new user* → e-mail e senha de cada pessoa da comissão (marque *Auto Confirm User*).
-6. **Authentication › URL Configuration** → *Site URL* = endereço do site (passo 2.5). Necessário para o "Esqueci a senha".
-7. **Project Settings › API** → copie **Project URL** e a chave **anon public**.
+1. supabase.com → *Start your project* → entre com o e-mail de quem vai ser dono dos dados (no cliente: o e-mail do cliente).
+2. *New project* → nome (ex.: `diario-clube`), senha do banco forte (guarde), região **South America (São Paulo)** → *Create*. Espere ficar verde (~2 min).
+3. **SQL Editor** → *New query* → cole todo o `schema.sql` → **Run**. Deve terminar em *Success. No rows returned*.
+4. **Authentication › Sign In / Providers** → *Email* → **desligue "Allow new users to sign up"** → *Save*. Sem isso, qualquer pessoa com o link cria conta e vê os dados.
+5. **Authentication › Users** → *Add user › Create new user* → e-mail e senha de cada pessoa da comissão, marcando **Auto Confirm User**.
+6. **Authentication › URL Configuration** → *Site URL* = endereço do site (passo 2.5).
+7. **Project Settings › API Keys** → copie a **Publishable key** (`sb_publishable_…`). Se o projeto só mostrar *Legacy API Keys*, clique em *Create new API keys*. Copie também a **Project URL** (Project Settings › Data API, ou o botão *Connect*). **Nunca** use a *Secret key* nem a antiga `service_role` no site.
+8. Para dar suporte: *Organization › Team › Invite* o seu e-mail com o papel **Developer** (não Owner nem Administrator: o plano grátis conta 2 projetos por pessoa que é Owner/Administrator).
 
 ## 2. Site (GitHub Pages)
 
-1. Crie conta em github.com (e-mail do cliente) → *New repository* → nome `diario-treino`, **Public** → *Create*.
-2. Abra `index.html` num editor de texto, procure por `const CONFIG` (perto do início do `<script>`) e cole:
-   ```js
-   const CONFIG = { url: 'https://SEU-PROJETO.supabase.co', key: 'SUA-CHAVE-ANON' };
-   ```
-   A chave *anon* pode ficar pública: quem protege os dados é o login + as regras do `schema.sql`. **Nunca** use a chave `service_role`.
-3. No repositório: *Add file › Upload files* → envie `index.html`, a pasta `.github` e a pasta `supabase` → *Commit*.
-4. *Settings › Pages* → *Source: Deploy from a branch* → `main` / `root` → *Save*.
-5. Em ~1 min o site fica em `https://USUARIO.github.io/diario-treino/`.
+1. github.com → *New repository* → nome (ex.: `diario-clube`), **Public** → *Create*.
+2. *Add file › Upload files* → envie `index.html`, `corpo.jpg`, `schema.sql`, `config.js`, a pasta `.github` e a pasta `supabase` → *Commit*.
+3. Edite o `config.js` no próprio GitHub (ícone de lápis): `url` = Project URL, `key` = Publishable key, `nome`, `escudo`, `cor`. As outras linhas vêm prontas do painel do sistema mãe (botão **config.js** do cliente).
+4. *Settings › Pages* → *Source: Deploy from a branch* → `main` / `/ (root)` → *Save*.
+5. Em 1–2 min o site fica em `https://USUARIO.github.io/NOME-DO-REPOSITORIO/`.
+6. *Settings › Actions › General › Workflow permissions* → **Read and write permissions** → *Save* (as atualizações automáticas precisam salvar arquivos).
 
 ## 3. Definir o trabalho (time, treinador, escudo, cores)
 
@@ -58,7 +56,7 @@ O navegador pode bloquear o acesso direto às fontes. Para garantir, publique a 
 O Supabase Free pausa o projeto após ~7 dias sem uso (ex.: férias). O arquivo `.github/workflows/manter-ativo.yml` faz um "ping" a cada 3 dias:
 - No repositório: *Settings › Secrets and variables › Actions › New repository secret*:
   - `SUPABASE_URL` = Project URL
-  - `SUPABASE_KEY` = chave anon public
+  - `SUPABASE_KEY` = Publishable key (`sb_publishable_…`)
 - *Actions* → *Manter Supabase ativo* → *Run workflow* para testar (deve ficar verde).
 
 Se mesmo assim pausar: entrar no painel do Supabase e clicar em *Restore* — nada é perdido.

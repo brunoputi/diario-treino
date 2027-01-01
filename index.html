@@ -647,7 +647,7 @@ td.big{font:600 18px var(--cond)}
 .login form{width:min(380px,100%);display:flex;flex-direction:column;gap:12px;background:var(--card);padding:26px;border-radius:10px}
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="config.js"></script>
@@ -2277,7 +2277,7 @@ const beTot=x=>BE_IT.reduce((s,[k])=>s+num(x[k]),0);
 const mediaSd=xs=>{if(xs.length<3)return null;const m=xs.reduce((a,b)=>a+b,0)/xs.length;const sd=Math.sqrt(xs.reduce((a,b)=>a+(b-m)**2,0)/(xs.length-1));return {m,sd:sd||1,n:xs.length}};
 function beBase(aid,d){return mediaSd(S.bemestar.filter(x=>x.atleta===aid&&x.data<d&&x.data>=addD(d,-28)&&x.sono!=null).map(beTot))}
 function beStatus(x){if(!x||x.sono==null)return null;const b=beBase(x.atleta,x.data),t=beTot(x),z=b?(t-b.m)/b.sd:null;const dor=num(x.dor);
- const R=PR();const k=(z!=null&&z>=R.bemAl)||dor>=R.dorAl?'bad':(z!=null&&z>=R.bemAt)||dor>=R.dorAt?'warn':'ok';return {t,z,b,k}}
+ const R=PR();const it=Math.max(num(x.sono),num(x.estresse),num(x.cansaco));const k=(z!=null&&z>=R.bemAl)||dor>=R.dorAl||it>=R.itAl?'bad':(z!=null&&z>=R.bemAt)||dor>=R.dorAt||it>=R.itAt?'warn':'ok';return {t,z,b,k,it}}
 /* minutos do atleta no dia: treinos realizados (minutos por tarefa) + jogo; sem registro, a duração do GPS */
 function minAtlDia(aid,d){let m=0;for(const s of S.sessao){if(s.data!==d||s.status!=='realizada')continue;let x=0,tem=false;for(const it of s.itens||[])if(it.atletas&&it.atletas[aid]!=null){x+=num(it.atletas[aid]);tem=true}if(!tem&&(s.presentes||[]).includes(aid))x=durS(s);m+=x}
  for(const j of S.jogo)if(j.data===d&&j.atletas&&j.atletas[aid])m+=num(j.atletas[aid].min);if(!m){const g=S.gps.find(x=>x.atleta===aid&&x.data===d);if(g&&g.dur)m=num(g.dur)}return m}
@@ -2314,7 +2314,7 @@ function lerGPS(pags){const pg=pags.find(p=>/CARGAS DE TREINO DI/i.test(p.txt));
   for(const v of vals){const n=linhaNomes.map(nm=>({nm,d:Math.abs(cx(nm)-cx(v))})).sort((a,b)=>a.d-b.d)[0];if(!n||n.d>38)continue;const o=at[n.nm.s]=at[n.nm.s]||{};o[GPS_TIT[norm(t.s)]]=numBR(v.s)}});
  let md='',dur=0;const p1=pags[0].txt;const mm=p1.match(/\(([+-]\d+)\)/)||p1.match(/\b(MD|Jogo)\b/);if(mm)md=mm[1]==='Jogo'?'MD':('MD'+mm[1]);const hs=p1.match(/\b\d{2}:\d{2}\b/g);if(hs&&hs.length>=3){const [h,mi]=hs[2].split(':').map(Number);dur=h*60+mi}
  return {tipo:'gps',data,md,dur,linhas:Object.entries(at).map(([nome,v])=>Object.assign({nome},v))}}
-const celBE=(k,v)=>v==null?'<td class="r muted">—</td>':`<td class="r"><span class="bev ${k==='dor'?(v>=4?'b':v>=3?'w':v>=1?'n':'o'):(v>=4?'b':v>=3?'w':v>=2?'n':'o')}">${v}</span></td>`;
+const celBE=(k,v)=>{if(v==null)return '<td class="r muted">—</td>';const R=PR();return `<td class="r"><span class="bev ${k==='dor'?(v>=R.dorAl?'b':v>=R.dorAt?'w':v>=1?'n':'o'):(v>=R.itAl?'b':v>=R.itAt?'w':v>=R.itAt-1?'n':'o')}">${v}</span></td>`};
 const stChip=s=>!s?'<span class="muted sm">sem resposta</span>':`<span class="bes ${s.k}">${s.k==='bad'?'Alerta':s.k==='warn'?'Atenção':'OK'}</span>`;
 function pfDatas(tipo){return [...new Set(S[tipo].map(x=>x.data))].sort().reverse()}
 function selData(tipo){const ds=pfDatas(tipo);if(!PF.d||!ds.includes(PF.d))PF.d=ds[0]||hoje();return `<label class="f" style="max-width:200px">Dia<select id="pfd">${(ds.includes(PF.d)?ds:[PF.d].concat(ds)).map(d=>`<option value="${d}" ${d===PF.d?'selected':''}>${dow(d)} ${fd(d)}</option>`).join('')}</select></label>`}
@@ -2376,9 +2376,9 @@ const QI18N={
 const QREG_PT=QI18N.pt.reg,QLADO_PT=['Lado Direito','Lado Esquerdo','Ambos os lados'];
 
 /* ===== regras de alerta (Ajustes › Performance) ===== */
-const PR_DEF={bemAt:1,bemAl:1.5,dorAt:3,dorAl:4,dorDias:3,dorJan:5,acwrMin:.8,acwrAt:1.3,acwrAl:1.5,monoMax:2,psePico:1.5,gpsAl:1.5,padrao:20,janela:3};
+const PR_DEF={bemAt:1,bemAl:1.5,itAt:5,itAl:6,dorAt:3,dorAl:4,dorDias:3,dorJan:5,acwrMin:.8,acwrAt:1.3,acwrAl:1.5,monoMax:2,psePico:1.5,gpsAl:1.5,padrao:20,janela:3};
 const PR=()=>Object.assign({},PR_DEF,L.perfRegras||{});
-const PR_CAMPOS=[['Bem-estar',[['bemAt','Atenção quando a soma passa da média do atleta em','desvios-padrão'],['bemAl','Alerta a partir de','desvios-padrão'],['dorAt','Dor: atenção a partir de','(escala 0–7)'],['dorAl','Dor: alerta a partir de',''],['dorDias','Dor no mesmo local: avisar quando aparece em','dias'],['dorJan','dentro dos últimos','dias']]],
+const PR_CAMPOS=[['Bem-estar',[['bemAt','Atenção quando a soma passa da média do atleta em','desvios-padrão'],['bemAl','Alerta a partir de','desvios-padrão'],['itAt','Sono, estresse ou cansaço: atenção a partir da nota','(escala 1–7)'],['itAl','Sono, estresse ou cansaço: alerta a partir da nota',''],['dorAt','Dor: atenção a partir de','(escala 0–7)'],['dorAl','Dor: alerta a partir de',''],['dorDias','Dor no mesmo local: avisar quando aparece em','dias'],['dorJan','dentro dos últimos','dias']]],
  ['PSE e carga interna',[['acwrAt','Aguda:crônica, atenção acima de',''],['acwrAl','Aguda:crônica, alerta acima de',''],['acwrMin','Aguda:crônica, atenção abaixo de','(destreino)'],['monoMax','Monotonia: atenção acima de',''],['psePico','PSE do dia acima da média do atleta em','desvios-padrão']]],
  ['GPS',[['gpsAl','Aguda:crônica de distância total, intensa ou sprint: alerta acima de','']]],
  ['Treino fora do padrão',[['padrao','Avisar quando a média do treino foge do padrão do mesmo MD em mais de','%'],['janela','Mostrar alertas dos últimos','dias na tela inicial']]]];
@@ -2400,7 +2400,7 @@ function foraPadrao(d){const R=PR(),md=mdDe(d),out=[];if(!md)return out;const md
 const padraoTxt=p=>`${p.md}: ${p.rot.toLowerCase()} média de ${p.un===' m'||p.un===' UA'?Math.round(p.m).toLocaleString('pt-BR'):f1(p.m)}${p.un}, ${p.pct>0?'+':''}${Math.round(p.pct)}% em relação ao padrão dos ${p.n} últimos ${p.md} (${p.un===' m'||p.un===' UA'?Math.round(p.ref).toLocaleString('pt-BR'):f1(p.ref)}${p.un})`;
 /* todos os alertas de um dia (o mais recente de cada fonte dentro da janela) */
 function alertasPerf(d){d=d||hoje();const R=PR(),ini=addD(d,-Math.max(0,num(R.janela)-1));const out=[];const ult=t=>S[t].map(x=>x.data).filter(x=>x<=d&&x>=ini).sort().pop();
- const db=ult('bemestar');if(db)for(const x of S.bemestar.filter(y=>y.data===db)){const s=beStatus(x);if(s&&s.k!=='ok'&&atl(x.atleta)&&ativos().some(a=>a.id===x.atleta))out.push({aid:x.atleta,k:s.k,f:'Bem-estar',d:db,txt:`${fdd(db)}: soma ${s.t}${s.b?` (média ${f1(s.b.m)})`:''}${num(x.dor)>=R.dorAt?` · dor ${x.dor}${x.local?' ('+x.local+')':''}`:''}`})}
+ const db=ult('bemestar');if(db)for(const x of S.bemestar.filter(y=>y.data===db)){const s=beStatus(x);if(s&&s.k!=='ok'&&atl(x.atleta)&&ativos().some(a=>a.id===x.atleta))out.push({aid:x.atleta,k:s.k,f:'Bem-estar',d:db,txt:`${fdd(db)}: soma ${s.t}${s.b?` (média ${f1(s.b.m)})`:''}${s.it>=R.itAt?` · ${[['sono','sono'],['estresse','estresse'],['cansaco','cansaço']].filter(([k])=>num(x[k])>=R.itAt).map(([k,t])=>t+' '+x[k]).join(', ')}`:''}${num(x.dor)>=R.dorAt?` · dor ${x.dor}${x.local?' ('+x.local+')':''}`:''}`})}
  for(const o of dorRecorrente(d))out.push({aid:o.aid,k:o.k,f:'Dor',d,txt:dorTxt(o)});
  const dp=ult('pse');if(dp)for(const a of ativos()){const r=acwrPse(a.id,dp),mo=monoPse(a.id,dp);const x=S.pse.find(y=>y.atleta===a.id&&y.data===dp);const hist=mediaSd(S.pse.filter(y=>y.atleta===a.id&&y.data<dp&&y.data>=addD(dp,-28)).map(y=>num(y.pse)));
   if(r!=null&&(r>=R.acwrAl||r>=R.acwrAt||r<R.acwrMin))out.push({aid:a.id,k:r>=R.acwrAl?'bad':'warn',f:'PSE',d:dp,txt:`carga aguda:crônica ${f1(r)}${r<R.acwrMin?' (abaixo da faixa)':''}`});
@@ -3047,7 +3047,10 @@ function gpsTarefaHTML(s,it){if(!it.gps)return '';const p=gPeriodos(s.data).find
 function gpsItSel(dt,it){const ps=gPeriodos(dt);if(!ps.length)return '';if(it.gps===undefined&&it.tarefaId!==undefined){const nm=info(it).nome||it.nome||'';const p=ps.find(p=>gCasa(nm,p.n));if(p)it.gps=p.n}
  return `<div class="itg"><span class="muted sm">Atividade do GPS</span><select data-k="gps" aria-label="Atividade do GPS"><option value="">— não ligar —</option>${ps.map(p=>`<option value="${esc(p.n)}" ${it.gps===p.n?'selected':''}>${esc(p.n)} · ${esc(p.ini)}–${esc(p.fim)}</option>`).join('')}</select></div>${it.gps?gpsTarefaHTML({data:dt},it):''}`}
 /* manter a posição da tela quando a própria tela é redesenhada */
-function keepScroll(fn){const y=window.scrollY;const mh=main.style.minHeight;main.style.minHeight=main.offsetHeight+'px';try{fn()}finally{window.scrollTo(0,y);requestAnimationFrame(()=>{window.scrollTo(0,y);setTimeout(()=>{main.style.minHeight=mh;window.scrollTo(0,y)},120)})}}
+/* guarda também a rolagem dos painéis internos (ex.: coluna de opções dos Relatórios) */
+function scrollsDe(){const m={},c={};for(const e of main.querySelectorAll('*')){const k=e.tagName+'.'+e.className;c[k]=(c[k]||0)+1;if(e.scrollTop>0||e.scrollLeft>0)m[k+'#'+c[k]]=[e.scrollTop,e.scrollLeft]}return m}
+function scrollsVolta(m){if(!Object.keys(m).length)return;const c={};for(const e of main.querySelectorAll('*')){const k=e.tagName+'.'+e.className;c[k]=(c[k]||0)+1;const v=m[k+'#'+c[k]];if(v){e.scrollTop=v[0];e.scrollLeft=v[1]}}}
+function keepScroll(fn){const y=window.scrollY;const sc=scrollsDe();const mh=main.style.minHeight;main.style.minHeight=main.offsetHeight+'px';try{fn()}finally{scrollsVolta(sc);window.scrollTo(0,y);requestAnimationFrame(()=>{scrollsVolta(sc);window.scrollTo(0,y);setTimeout(()=>{main.style.minHeight=mh;scrollsVolta(sc);window.scrollTo(0,y)},120)})}}
 
 async function lerRelatorio(f){if(/\.csv$/i.test(f.name)||f.type==='text/csv'){const r=lerGPScsv(await f.text(),f.name);r.linhas.forEach(l=>{const a=acharAtl(l.nome);l.aid=a?a.id:''});return r}
  const pags=await pdfItens(f);const t=pags.map(p=>p.txt).join(' ');let r=null;
@@ -3180,7 +3183,7 @@ function pfBem(box){const d=(selData('bemestar'),PF.d);const xs=ativos().map(a=>
  const resp=xs.filter(o=>o.s),nb=resp.filter(o=>o.s.k==='bad').length,nw=resp.filter(o=>o.s.k==='warn').length,nk=resp.length-nb-nw,ns=xs.length-resp.length;const ord={bad:0,warn:1,ok:2};
  xs.sort((p,q)=>(p.s?ord[p.s.k]:3)-(q.s?ord[q.s.k]:3)||(q.s&&p.s?(q.s.z??0)-(p.s.z??0):0)||byAtl(p.a,q.a));const rec=dorRecorrente(d);const R=PR();
  const dias=pfDatas('bemestar').filter(x=>x<=d).slice(0,14).reverse();const pct=n=>xs.length?100*n/xs.length:0;
- const pill=(k,v)=>`<span class="bpl ${v==null?'':k==='dor'?(v>=R.dorAl?'b':v>=R.dorAt?'w':v>=1?'n':'o'):(v>=6?'b':v>=5?'w':v>=4?'n':'o')}" title="${esc((BE_IT.find(b=>b[0]===k)||[])[1]||'')}">${v??'—'}</span>`;
+ const pill=(k,v)=>`<span class="bpl ${v==null?'':k==='dor'?(v>=R.dorAl?'b':v>=R.dorAt?'w':v>=1?'n':'o'):(v>=R.itAl?'b':v>=R.itAt?'w':v>=R.itAt-1?'n':'o')}" title="${esc((BE_IT.find(b=>b[0]===k)||[])[1]||'')}">${v??'—'}</span>`;
  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:12px">${selData('bemestar')}<div class="row"><button class="btn" data-act="pfManual" data-t="bemestar">Lançar à mão</button><button class="btn" data-act="pfLinkTab">Link do questionário</button></div></div>
  <div class="bsum"><div class="bsm"><small>SOMA MÉDIA DO ELENCO</small><b>${resp.length?f1(resp.reduce((s,o)=>s+o.s.t,0)/resp.length):'—'}</b><span>${resp.length} de ${xs.length} responderam · menor = melhor</span></div>
   <div class="bsd"><small>SITUAÇÃO DOS ATLETAS</small><div class="bbar">${[['ok',nk,'Bem'],['warn',nw,'Atenção'],['bad',nb,'Alerta'],['sr',ns,'Sem resposta']].filter(x=>x[1]).map(([k,n,t])=>`<i class="${k}" style="width:${pct(n)}%" title="${t}: ${n}">${n}</i>`).join('')}</div><div class="bleg"><span class="ok">Bem</span><span class="warn">Atenção</span><span class="bad">Alerta</span><span class="sr">Sem resposta</span></div></div></div>
@@ -3188,10 +3191,10 @@ function pfBem(box){const d=(selData('bemestar'),PF.d);const xs=ativos().map(a=>
  <h2 class="rsec2">Respostas do dia</h2><div class="bcards">${xs.map(({a,x,s})=>`<button class="bcard ${s?s.k:'sr'}" data-pfa="${a.id}"><span class="bph">${av(Object.assign({},a,{numero:''}),1)}</span><b class="bnm">${esc(nomeA(a))}</b>${badgeDM(a.id,d)}
   ${x&&x.sono!=null?`<span class="bvs">${BE_IT.map(([k])=>pill(k,x[k])).join('')}</span><small class="bdl">${x.local?esc(x.local):'sem dor'}</small>`:'<small class="bdl">sem resposta</small>'}
   <span class="bst">${s?`${s.k==='bad'?'ALERTA':s.k==='warn'?'ATENÇÃO':'BEM'} · SOMA ${s.t}`:'SEM RESPOSTA'}</span></button>`).join('')}</div>
- <div class="bleg2 sm muted"><span><span class="bpl o">1</span> ótimo</span><span><span class="bpl n">4</span> médio</span><span><span class="bpl w">5</span> ruim</span><span><span class="bpl b">6</span> muito ruim</span> · ordem: sono, estresse, cansaço, dor (dor de 0 a 7)</div>
+ <div class="bleg2 sm muted"><span><span class="bpl o">1</span> bem</span><span><span class="bpl n">${R.itAt-1}</span> perto do limite</span><span><span class="bpl w">${R.itAt}</span> atenção</span><span><span class="bpl b">${R.itAl}</span> alerta</span> · ordem: sono, estresse, cansaço, dor · dor: atenção ${R.dorAt}, alerta ${R.dorAl} · limites de Ajustes › Performance</div>
  ${dias.length>1?`<h2 class="rsec2">Bem-estar por dia · últimos ${dias.length} dias com resposta</h2><div class="panel scroll"><table class="bmx"><thead><tr><th>Atleta</th>${dias.map(dd=>`<th class="r">${fdd(dd)}</th>`).join('')}</tr></thead><tbody>${ativos().sort(byAtl).map(a=>`<tr><td style="white-space:nowrap">${esc(nomeA(a))}</td>${dias.map(dd=>{const x=S.bemestar.find(y=>y.atleta===a.id&&y.data===dd);const s=beStatus(x);return `<td class="r"><span class="bmc ${s?s.k:''}" title="${x?esc(`Sono ${x.sono} · estresse ${x.estresse} · cansaço ${x.cansaco} · dor ${x.dor}${x.local?' ('+x.local+')':''}`):''}">${s?s.t:''}${x&&num(x.dor)>0?'<i></i>':''}</span></td>`}).join('')}</tr>`).join('')}
  <tr class="tot"><td><b>Média</b></td>${dias.map(dd=>{const r=S.bemestar.filter(x=>x.data===dd&&x.sono!=null);return `<td class="r"><b>${r.length?f1(r.reduce((s,x)=>s+beTot(x),0)/r.length):''}</b></td>`}).join('')}</tr></tbody></table></div><p class="muted sm">O número é a soma dos quatro itens; a cor compara com a média do próprio atleta. O ponto vermelho marca dia com dor.</p>`:''}
- <details class="info"><summary>ⓘ Como ler</summary><p class="sm">Quanto menor o número, melhor (1 = ótimo; na dor, 0 = sem dor). A soma dos quatro itens é comparada com a média do próprio atleta nos 28 dias anteriores: ${f1(R.bemAt)} desvio-padrão acima da média = atenção; ${f1(R.bemAl)} ou mais = alerta. Dor ${R.dorAt} = atenção; ${R.dorAl} ou mais = alerta. Dor no mesmo local em ${R.dorDias} dos últimos ${R.dorJan} dias vira aviso de dor repetida. Tudo se ajusta em Ajustes › Performance.</p></details>
+ <details class="info"><summary>ⓘ Como ler</summary><p class="sm">Quanto menor o número, melhor (1 = ótimo; na dor, 0 = sem dor). A soma dos quatro itens é comparada com a média do próprio atleta nos 28 dias anteriores: ${f1(R.bemAt)} desvio-padrão acima da média = atenção; ${f1(R.bemAl)} ou mais = alerta. Sono, estresse ou cansaço com nota ${R.itAt} = atenção; ${R.itAl} ou mais = alerta. Dor ${R.dorAt} = atenção; ${R.dorAl} ou mais = alerta. Dor no mesmo local em ${R.dorDias} dos últimos ${R.dorJan} dias vira aviso de dor repetida. Tudo se ajusta em Ajustes › Performance.</p></details>
  <div class="cgrid" style="margin-top:14px">${chartBox('pf-be1','Bem-estar do elenco','Soma média por dia (menor = melhor) · últimos 30 dias com resposta',240)}${chartBox('pf-be2','Atleta','Clique num atleta · últimos 30 dias',240)}</div>`;
  const ds=pfDatas('bemestar').slice(0,30).reverse();if(ds.length){lineMulti('pf-be1',ds.map(fdd),[{label:'Soma média',data:ds.map(dd=>{const r=S.bemestar.filter(x=>x.data===dd&&x.sono!=null);return r.length?+(r.reduce((s,x)=>s+beTot(x),0)/r.length).toFixed(1):null}),cor:CAT_COR[0]}],{})}
  const aid=PF.aid||(xs.find(o=>o.s)||{a:{}}).a.id;const desA=id=>{PF.aid=id;const r=S.bemestar.filter(x=>x.atleta===id).sort((p,q)=>p.data.localeCompare(q.data)).slice(-30);const c=$('#pf-be2');if(!c)return;const h3=c.closest('.ccard').querySelector('h3');if(h3&&atl(id))h3.textContent=nomeA(atl(id));
@@ -3238,7 +3241,7 @@ const sigla=t=>{const w=String(t||'DT').split(/\s+/).filter(x=>x.length>2);retur
 function MARCA(){const m=(LIC&&LIC.marca)||{};return {produto:m.produto||CONFIG.produto||'Diário de Treino',cliente:m.cliente||CONFIG.nome||'',logo:m.logo||CONFIG.escudo||'',cor:m.cor||CONFIG.cor||''}}
 function modOn(k){if(!LIC||DEMO)return true;const v=(LIC.modulos||{})[k];if(v!=null)return !!v;return !(LIC.beta||[]).includes(k)}
 async function checarLicenca(){if(DEMO||!CONFIG.licenca||!CONFIG.maeUrl||!CONFIG.maeKey)return {ok:true};
- try{const r=await fetch(CONFIG.maeUrl.replace(/\/$/,'')+'/rest/v1/rpc/licenca_status',{method:'POST',headers:{'Content-Type':'application/json',apikey:CONFIG.maeKey,Authorization:'Bearer '+CONFIG.maeKey},body:JSON.stringify({p_token:CONFIG.licenca,p_versao:VERSAO})});
+ try{const r=await fetch(CONFIG.maeUrl.replace(/\/$/,'')+'/rest/v1/rpc/licenca_status',{method:'POST',headers:{'Content-Type':'application/json',apikey:CONFIG.maeKey},body:JSON.stringify({p_token:CONFIG.licenca,p_versao:VERSAO})});
   if(!r.ok)throw new Error('http '+r.status);const j=await r.json();LIC=Object.assign({},j,{quando:Date.now()});LS.set('dt_lic',LIC);return j}
  catch(e){if(LIC&&Date.now()-(LIC.quando||0)<15*864e5)return LIC;return {ok:true}}}
 function bloqueioView(j){const M=MARCA();const ap=$('#app');if(ap)ap.style.display='none';document.body.insertAdjacentHTML('afterbegin',`<div class="login" style="min-height:100vh;${M.cor?`--club:${esc(M.cor)};--acc:${esc(M.cor)}`:''}"><form class="lgf" onsubmit="return false"><div class="lgh">${M.logo?`<img src="${esc(M.logo)}" alt="" class="lgesc">`:`<div class="lgesc lgini">${esc(sigla(M.produto))}</div>`}<div><div class="lgt">${esc(M.produto)}</div><div class="muted sm">${esc(M.cliente)}</div></div></div>

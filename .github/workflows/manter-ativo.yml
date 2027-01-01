@@ -1,7 +1,7 @@
 # Evita que o Supabase gratuito pause por inatividade (ex.: férias do elenco).
 # Configure em GitHub > Settings > Secrets and variables > Actions:
 #   SUPABASE_URL  = https://xxxx.supabase.co
-#   SUPABASE_KEY  = chave anon public
+#   SUPABASE_KEY  = chave publishable (sb_publishable_...) ou a antiga anon public
 name: Manter Supabase ativo
 on:
   schedule:
@@ -15,5 +15,4 @@ jobs:
         run: |
           curl -sS -f -X POST "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/ping" \
             -H "apikey: ${{ secrets.SUPABASE_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_KEY }}" \
             -H "Content-Type: application/json" -d '{}'

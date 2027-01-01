@@ -1,7 +1,7 @@
 # Vai num repositório PRIVADO só de backup (ex.: diario-backup-CLUBE), em .github/workflows/
 # Todo dia copia o banco inteiro para backup/registros.json. O histórico do Git guarda
 # cada dia: dá para voltar a qualquer data. Segredos (Settings › Secrets › Actions):
-#   SUPABASE_URL, SUPABASE_KEY (anon public), BACKUP_EMAIL e BACKUP_SENHA
+#   SUPABASE_URL, SUPABASE_KEY (Publishable key), BACKUP_EMAIL e BACKUP_SENHA
 #   (um usuário criado só para o backup em Supabase › Authentication › Users).
 name: Backup diário
 on:
