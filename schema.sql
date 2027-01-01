@@ -102,6 +102,39 @@ begin
 end $$;
 grant execute on function public.responder_questionario(text, jsonb) to anon;
 
+-- 5b) Suporte fixo: o e-mail do suporte é sempre administrador e não pode ser tirado, bloqueado
+--     nem ter a senha trocada por ninguém do cliente. A tabela não é visível pela API (RLS sem políticas).
+create table if not exists public.adm_fixo (email text primary key);
+alter table public.adm_fixo enable row level security;
+revoke all on table public.adm_fixo from anon, authenticated;
+insert into public.adm_fixo (email) values ('bpwsportss@gmail.com') on conflict do nothing;
+create or replace function public.eh_fixo(p_email text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from adm_fixo where lower(email) = lower(coalesce(p_email,'')));
+$$;
+revoke execute on function public.eh_fixo(text) from anon, public;
+create or replace function public.config_protege() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare adm jsonb;
+begin
+  if tg_op = 'DELETE' then
+    if old.tipo = 'config' then raise exception 'a configuração não pode ser apagada'; end if;
+    return old;
+  end if;
+  if new.tipo = 'config' then
+    select coalesce(jsonb_agg(distinct x), '[]'::jsonb) into adm from (
+      select lower(v) x from jsonb_array_elements_text(
+        case when jsonb_typeof(new.dados->'admins') = 'array' then new.dados->'admins' else '[]'::jsonb end) v
+      union select lower(email) from adm_fixo) s;
+    new.dados := jsonb_set(coalesce(new.dados, '{}'::jsonb), '{admins}', adm);
+  end if;
+  return new;
+end $$;
+drop trigger if exists config_protege on public.registros;
+create trigger config_protege before insert or update or delete on public.registros
+  for each row execute function public.config_protege();
+update public.registros set dados = dados where tipo = 'config';
+
 -- 6) Usuários (Ajustes › Usuários): administradores listam quem tem acesso e definem senha
 --    para quem esqueceu, sem depender de e-mail. Administradores = lista "admins" nos Ajustes.
 create extension if not exists pgcrypto with schema extensions;
@@ -115,12 +148,13 @@ language plpgsql security definer set search_path = public, auth as $$
 begin
   if not public.eh_admin() then raise exception 'sem permissão'; end if;
   return (select coalesce(jsonb_agg(jsonb_build_object('email', email, 'criado', created_at, 'ultimo', last_sign_in_at,
-    'bloqueado', coalesce(banned_until > now(), false)) order by email), '[]'::jsonb) from auth.users);
+    'bloqueado', coalesce(banned_until > now(), false), 'fixo', public.eh_fixo(email)) order by email), '[]'::jsonb) from auth.users);
 end $$;
 create or replace function public.usuario_definir_senha(p_email text, p_senha text) returns void
 language plpgsql security definer set search_path = public, auth, extensions as $$
 begin
   if not public.eh_admin() then raise exception 'sem permissão'; end if;
+  if public.eh_fixo(p_email) and lower(p_email) <> lower(coalesce(auth.jwt()->>'email','')) then raise exception 'o suporte do sistema não pode ser alterado'; end if;
   if length(coalesce(p_senha,'')) < 8 then raise exception 'a senha precisa de pelo menos 8 caracteres'; end if;
   update auth.users set encrypted_password = extensions.crypt(p_senha, extensions.gen_salt('bf')), updated_at = now()
    where lower(email) = lower(p_email);
@@ -139,6 +173,7 @@ language plpgsql security definer set search_path = public, auth as $$
 begin
   if not public.eh_admin() then raise exception 'sem permissão'; end if;
   if lower(p_email) = lower(coalesce(auth.jwt()->>'email','')) then raise exception 'você não pode bloquear a si mesmo'; end if;
+  if public.eh_fixo(p_email) then raise exception 'o suporte do sistema não pode ser bloqueado'; end if;
   update auth.users set banned_until = case when p_bloq then 'infinity'::timestamptz else null end, updated_at = now()
    where lower(email) = lower(p_email);
   if not found then raise exception 'usuário não encontrado'; end if;
@@ -167,7 +202,7 @@ end $$;
 grant execute on function public.licenca_status(text, text) to anon, authenticated;
 
 -- 7) Versão deste arquivo (o sistema avisa em Ajustes quando o banco está desatualizado)
-create or replace function public.versao_schema() returns int language sql immutable set search_path = public as $$ select 4 $$;
+create or replace function public.versao_schema() returns int language sql immutable set search_path = public as $$ select 5 $$;
 grant execute on function public.versao_schema() to anon, authenticated;
 
 -- 8) Consulta útil: espaço usado

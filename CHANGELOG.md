@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 5.10
+- Ajustes do cliente mostram só o que ele ajusta: sem Conexão (URL e chave), sem painéis de módulos desligados na licença, importação de backup só para administrador, sem instruções de Supabase.
+- Suporte fixo (schema 5): o e-mail do suporte é sempre administrador; ninguém do cliente consegue tirá-lo, bloqueá-lo ou trocar a senha dele, e a configuração não pode ser apagada. Aparece como "SUPORTE · fixo" na lista de usuários.
+- Fotos de pessoas enquadradas pelo rosto (parte de cima da foto), não pelo centro.
+
 ## 5.9 — 01/01/2027
 - GPS pelo CSV do K-Sport/Catapult: cada atividade separada, total da sessão, aquecimento de jogo fora do total, vários arquivos no mesmo dia somam.
 - Aba GPS nova: Dia (cartões de leitura rápida, tabela com as métricas escolhidas, médias por grupo, % do mesmo MD, % da média de jogo e % do jogo anterior), Atividades (liga cada atividade à tarefa da sessão), Semana (índice relativo ao jogo por dia), Por MD (padrão de cada dia do microciclo por atleta) e Aguda:crônica.

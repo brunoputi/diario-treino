@@ -392,6 +392,8 @@ body.qmode{background:#f4f5f3}.qwrap2{max-width:760px;margin:0 auto;padding:18px
 @media (max-width:560px){.qfs{grid-template-columns:repeat(4,minmax(0,1fr))}.qfs[style*="--n:11"]{grid-template-columns:repeat(4,minmax(0,1fr))}.qtt h1{font-size:25px}.qtp{margin-left:0}}
 
 .gxt td{padding:4px 6px}.gxt input:not([type=checkbox]):not([type=color]),.gxt select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--card)}
+/* fotos de pessoas: enquadra pelo rosto (parte de cima), não pelo centro */
+.av img,.ahero-f img,.qa img,.qid img,.bph img{object-position:50% 18%}
 </style>
 </head>
 <body>
@@ -661,7 +663,7 @@ const CONFIG = Object.assign({ url: '', key: '', nome: '', produto: '', escudo: 
 const DEMO=new URLSearchParams(location.search).has('demo');
 /* ================================================== */
 
-let USER_EMAIL='';const SCHEMA_V=4;const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+let USER_EMAIL='';const SCHEMA_V=5;const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
 const p2=n=>String(n).padStart(2,'0');
@@ -738,7 +740,7 @@ const DEF={
 const CAT_COR=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#7d8791','#3f8f8f'];
 const catCor=c=>{const i=L.categorias.indexOf(c);return CAT_COR[(i<0?L.categorias.length:i)%CAT_COR.length]};
 const MD=['','MD-6','MD-5','MD-4','MD-3','MD-2','MD-1','MD','MD+1','MD+2','MD+3'];
-const VERSAO='5.9';
+const VERSAO='5.10';
 const SCOPED=['atleta','tarefa','sessao','jogo','ciclo','lesao','bemestar','pse','gps','susp'];
 const ALL={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[],bemestar:[],pse:[],gps:[],susp:[],lixeira:[],licenca:[]};
 const S={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[],bemestar:[],pse:[],gps:[],susp:[]};
@@ -2891,6 +2893,7 @@ function vAjustes(){
  {const tw0=main.querySelector('.two');if(tw0){tw0.insertAdjacentHTML('beforebegin',`<div id="schemaAviso"></div><div class="two" style="margin-bottom:22px">${contaHTML()}</div>`)}carregarUsuarios();if(ONLINE)sb.rpc('versao_schema').then(({data,error})=>{if(error||num(data)<SCHEMA_V){const a=$('#schemaAviso');if(a)a.innerHTML='<div class="ban" style="margin-bottom:14px"><span><b>Banco desatualizado:</b> rode o schema.sql mais recente no Supabase (SQL Editor › colar › Run). Não apaga dados.</span></div>'}})}
  {const dmP=$('#lfdm'),tw=main.querySelector('.two');if(dmP&&tw){tw.after(dmP);dmP.style.marginTop='22px';dmP.insertAdjacentHTML('afterend',gruposXHTML()+perfRegrasHTML()+lixeiraHTML());$('#gxp').style.marginTop='22px';$('#prg').style.marginTop='22px';$('#lixo').style.marginTop='22px'}}
  $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const rows=Array.isArray(d)?d:d.registros;if(!Array.isArray(rows))throw new Error('Arquivo inválido');if(!await ask(`Importar ${rows.length} registros?`,'Importar'))return;await DB.saveMany(rows.filter(r=>r.id&&r.tipo&&r.dados));LS.set('dt_demo',false);escolherTrab();aplicarTime();toast('Backup importado.');go()}catch(err){toast('Erro: '+err.message)}};
+ ajustesCliente();
 }
 document.addEventListener('change',e=>{if(e.target.id==='rotck'||e.target.id==='rrot'){ROT=e.target.checked;LS.set('dt_rot',ROT);go()}});
 document.addEventListener('change',async e=>{const g=e.target.dataset&&e.target.dataset.gn;if(!g)return;const gs=Object.assign({},GRUPOS_PAD,L.grupos||{});gs[g]=e.target.value.trim()||GRUPOS_PAD[g];try{await salvarL(Object.assign({},L,{grupos:gs}));toast('Nome do grupo salvo.')}catch(err){toast(err.message)}});
@@ -3398,15 +3401,27 @@ function contaHTML(){if(!ONLINE)return '';const adm=(L.admins||[]).map(x=>x.toLo
  return `<div class="panel pad" id="conta"><h2>Minha conta</h2><p class="sm">Conectado como <b>${esc(USER_EMAIL||'')}</b>${souAdm?' · administrador':''}</p>
  <div class="fg" style="grid-template-columns:1fr 1fr"><label class="f">Senha atual<input type="password" id="cs0" autocomplete="current-password"></label><span></span><label class="f">Senha nova<input type="password" id="cs1" autocomplete="new-password" placeholder="mínimo 8 caracteres"></label><label class="f">Repita a senha nova<input type="password" id="cs2" autocomplete="new-password"></label></div>
  <div class="row" style="margin-top:10px"><button class="btn p" data-act="trocarSenha">Trocar minha senha</button><button class="btn" data-act="sair">Sair</button></div></div>
- <div class="panel pad" id="usrs"><h2>Usuários</h2>${souAdm?`<p class="muted sm">Quem pode entrar no sistema. Para incluir alguém: Supabase › Authentication › Users › Add user. Aqui você define uma senha nova para quem esqueceu (sem depender de e-mail).</p><div id="ulist" class="muted sm">Carregando…</div>`
-  :adm.length?`<p class="muted sm">Só administradores (${adm.map(esc).join(', ')}) gerenciam usuários e redefinem senhas.</p>`:`<p class="sm">Ainda não há administrador. O primeiro a assumir passa a poder redefinir senhas da comissão.</p><button class="btn" data-act="virarAdm">Tornar-me administrador</button>`}</div>`}
+ <div class="panel pad" id="usrs"><h2>Usuários</h2>${souAdm?`<p class="muted sm">Quem pode entrar no sistema. ${CLIENTE?'Para incluir alguém, fale com o suporte.':'Para incluir alguém: Supabase › Authentication › Users › Add user.'} Aqui você define uma senha nova para quem esqueceu (sem depender de e-mail).</p><div id="ulist" class="muted sm">Carregando…</div>`
+  :adm.length?`<p class="muted sm">Só administradores (${adm.map(esc).join(', ')}) gerenciam usuários e redefinem senhas.</p>`:CLIENTE?'<p class="muted sm">Fale com o suporte para definir o administrador.</p>':`<p class="sm">Ainda não há administrador. O primeiro a assumir passa a poder redefinir senhas da comissão.</p><button class="btn" data-act="virarAdm">Tornar-me administrador</button>`}</div>`}
 async function carregarUsuarios(){const box=$('#ulist');if(!box)return;const {data,error}=await sb.rpc('usuarios_listar');if(error){box.innerHTML=`<span style="color:var(--bad)">Não consegui listar (${esc(error.message)}). Rode o schema.sql mais recente no Supabase.</span>`;return}
- const adm=(L.admins||[]).map(x=>x.toLowerCase());box.innerHTML=`<div class="scroll"><table><thead><tr><th>E-mail</th><th>Último acesso</th><th></th></tr></thead><tbody>${data.map(u=>`<tr><td><b>${esc(u.email)}</b>${adm.includes(String(u.email).toLowerCase())?' <span class="bdg t">ADM</span>':''}</td><td class="sm">${u.ultimo?new Date(u.ultimo).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'nunca'}${u.bloqueado?' <span class="bdg" style="background:var(--bad);color:#fff">BLOQUEADO</span>':''}</td><td class="r" style="white-space:nowrap"><button class="btn s" data-act="senhaDe" data-id="${esc(u.email)}">Definir senha</button> <button class="btn s ${u.bloqueado?'p':'d'}" data-act="usrBloq" data-id="${esc(u.email)}" data-b="${u.bloqueado?0:1}">${u.bloqueado?'Liberar':'Bloquear'}</button>${adm.includes(String(u.email).toLowerCase())?'':` <button class="btn s g" data-act="admDe" data-id="${esc(u.email)}">Tornar adm</button>`}</td></tr>`).join('')}</tbody></table></div>`}
+ const adm=(L.admins||[]).map(x=>x.toLowerCase());box.innerHTML=`<div class="scroll"><table><thead><tr><th>E-mail</th><th>Último acesso</th><th></th></tr></thead><tbody>${data.map(u=>`<tr><td><b>${esc(u.email)}</b>${u.fixo?' <span class="bdg t">SUPORTE</span>':adm.includes(String(u.email).toLowerCase())?' <span class="bdg t">ADM</span>':''}</td><td class="sm">${u.ultimo?new Date(u.ultimo).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'nunca'}${u.bloqueado?' <span class="bdg" style="background:var(--bad);color:#fff">BLOQUEADO</span>':''}</td><td class="r" style="white-space:nowrap">${u.fixo?'<span class="muted sm">Suporte do sistema · fixo</span>':`<button class="btn s" data-act="senhaDe" data-id="${esc(u.email)}">Definir senha</button> <button class="btn s ${u.bloqueado?'p':'d'}" data-act="usrBloq" data-id="${esc(u.email)}" data-b="${u.bloqueado?0:1}">${u.bloqueado?'Liberar':'Bloquear'}</button>${adm.includes(String(u.email).toLowerCase())?'':` <button class="btn s g" data-act="admDe" data-id="${esc(u.email)}">Tornar adm</button>`}`}</td></tr>`).join('')}</tbody></table></div>`}
 ACT.trocarSenha=async()=>{const a=$('#cs0').value,n1=$('#cs1').value,n2=$('#cs2').value;if(!a)return toast('Digite a senha atual.');if(n1.length<8)return toast('A senha nova precisa de pelo menos 8 caracteres.');if(n1!==n2)return toast('As duas senhas novas não são iguais.');
  const {error:e1}=await sb.auth.signInWithPassword({email:USER_EMAIL,password:a});if(e1)return toast('Senha atual incorreta.');const {error}=await sb.auth.updateUser({password:n1});if(error)return toast('Erro: '+error.message);['#cs0','#cs1','#cs2'].forEach(s=>$(s).value='');toast('Senha trocada.')};
 ACT.senhaDe=async email=>{const s=prompt(`Senha nova para ${email} (mínimo 8 caracteres). Passe para a pessoa e peça que troque em Ajustes › Minha conta.`);if(s==null)return;if(s.length<8)return toast('Mínimo de 8 caracteres.');const {error}=await sb.rpc('usuario_definir_senha',{p_email:email,p_senha:s});toast(error?'Erro: '+error.message:`Senha de ${email} definida.`)};
 ACT.virarAdm=async()=>{try{await salvarL(Object.assign({},L,{admins:[USER_EMAIL]}));toast('Agora você é administrador.');go()}catch(e){toast('Erro: '+e.message)}};
 ACT.admDe=async email=>{if(!confirm(`Tornar ${email} administrador?`))return;try{await salvarL(Object.assign({},L,{admins:[...new Set((L.admins||[]).concat([email]))]}));go()}catch(e){toast('Erro: '+e.message)}};
+/* Ajustes do cliente: só o que ele precisa ajustar. Conexão, módulos desligados e importação ficam fora. */
+const CLIENTE=!EH_MAE&&!!(CONFIG.url&&CONFIG.key);
+function souAdmin(){return (L.admins||[]).map(x=>String(x).toLowerCase()).includes((USER_EMAIL||'').toLowerCase())}
+function ajustesCliente(){if(!CLIENTE)return;const pn=t=>{const h=[...main.querySelectorAll('.panel h2')].find(x=>x.textContent.trim()===t);return h&&h.closest('.panel')};const rm=el=>el&&el.remove();
+ rm(pn('Conexão'));
+ if(!modOn('jogos')){rm(pn('Fonte dos jogos'));rm(pn('Grupos pelo último jogo'))}
+ if(!modOn('disciplina'))rm(pn('Cartões e suspensões'));
+ if(!modOn('dm'))rm($('#lfdm'));
+ if(!modOn('bem')&&!modOn('pse'))rm($('#prg'));
+ if(!souAdmin()){const im=$('#imp');if(im)rm(im.closest('label'))}
+ const ab=pn('Sobre');if(ab)ab.querySelector('p').textContent=`${MARCA().produto||'Diário de Treino'} v${VERSAO}`;
+ const top0=main.querySelector('.top p, header p');if(top0&&/conexão/i.test(top0.textContent))top0.textContent='Listas, grupos, regras e backup. Time, treinador e modelo de jogo ficam em Trabalhos e Modelo de jogo.'}
 /* Ajustes › Lixeira */
 const LX_NOME={atleta:'Atleta',tarefa:'Tarefa',sessao:'Sessão',jogo:'Jogo',ciclo:'Ciclo',lesao:'Lesão',trabalho:'Trabalho',bemestar:'Bem-estar',pse:'PSE',gps:'GPS',susp:'Julgamento'};
 function lxResumo(x){const d=x.dados||{};return d.nome||d.apelido||d.titulo||d.tema||(d.adversario?`x ${d.adversario} ${d.data?fdd(d.data):''}`:'')||(d.atleta&&atl(d.atleta)?nomeA(atl(d.atleta))+(d.data?' · '+fdd(d.data):''):'')||d.data||x.idOrig}
