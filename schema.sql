@@ -95,5 +95,37 @@ begin
 end $$;
 grant execute on function public.responder_questionario(text, jsonb) to anon;
 
--- 6) Consulta útil: espaço usado
+-- 6) Usuários (Ajustes › Usuários): administradores listam quem tem acesso e definem senha
+--    para quem esqueceu, sem depender de e-mail. Administradores = lista "admins" nos Ajustes.
+create extension if not exists pgcrypto with schema extensions;
+create or replace function public.eh_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select (dados->'admins') ? lower(coalesce(auth.jwt()->>'email',''))
+                   from registros where tipo = 'config' limit 1), false);
+$$;
+create or replace function public.usuarios_listar() returns jsonb
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.eh_admin() then raise exception 'sem permissão'; end if;
+  return (select coalesce(jsonb_agg(jsonb_build_object('email', email, 'criado', created_at, 'ultimo', last_sign_in_at) order by email), '[]'::jsonb) from auth.users);
+end $$;
+create or replace function public.usuario_definir_senha(p_email text, p_senha text) returns void
+language plpgsql security definer set search_path = public, auth, extensions as $$
+begin
+  if not public.eh_admin() then raise exception 'sem permissão'; end if;
+  if length(coalesce(p_senha,'')) < 8 then raise exception 'a senha precisa de pelo menos 8 caracteres'; end if;
+  update auth.users set encrypted_password = extensions.crypt(p_senha, extensions.gen_salt('bf')), updated_at = now()
+   where lower(email) = lower(p_email);
+  if not found then raise exception 'usuário não encontrado'; end if;
+end $$;
+revoke execute on function public.usuarios_listar() from anon, public;
+revoke execute on function public.usuario_definir_senha(text, text) from anon, public;
+grant execute on function public.usuarios_listar() to authenticated;
+grant execute on function public.usuario_definir_senha(text, text) to authenticated;
+
+-- 7) Versão deste arquivo (o sistema avisa em Ajustes quando o banco está desatualizado)
+create or replace function public.versao_schema() returns int language sql immutable as $$ select 3 $$;
+grant execute on function public.versao_schema() to anon, authenticated;
+
+-- 8) Consulta útil: espaço usado
 -- select pg_size_pretty(pg_total_relation_size('public.registros'));

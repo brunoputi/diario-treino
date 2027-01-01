@@ -81,6 +81,31 @@ Precisa do Supabase (passos 1 e 2) — o plano gratuito basta.
 
 O link só mostra os nomes do elenco e grava respostas; não dá acesso a mais nada. A chave que vai no link é a *anon public*, feita para ficar pública.
 
+
+## 8. Login, senhas e administradores
+
+- A tela de login aparece sozinha quando o `config.js` tem o Supabase. Nome, escudo e cor do clube na tela de login: preencha `nome`, `escudo` (endereço da imagem) e `cor` no `config.js`.
+- **Trocar a própria senha:** Ajustes › Minha conta (pede a senha atual).
+- **Esqueceu a senha:** o e-mail grátis do Supabase só entrega para quem é da equipe do projeto no Supabase (e no máximo 2 por hora). Por isso o caminho padrão é: um **administrador** entra em Ajustes › Usuários › **Definir senha** e passa a senha provisória; a pessoa troca depois em Minha conta. Sem depender de e-mail.
+- **Administrador:** o primeiro a clicar em Ajustes › Usuários › *Tornar-me administrador*; ele pode nomear outros.
+- **Incluir alguém:** Supabase › Authentication › Users › *Add user* (marque *Auto Confirm User*).
+- Opcional, para o "Esqueci a senha" mandar e-mail a qualquer pessoa: configurar um SMTP grátis (ex.: Brevo) em Supabase › Authentication › Emails › SMTP Settings e pôr `emailSenha: true` no `config.js`.
+
+## 9. Sistema mãe e sistemas ativos
+
+- **Sistema mãe:** este repositório (`brunoputi/diario-treino`, ramo `main`). Todas as mudanças entram aqui primeiro e podem ser testadas em https://brunoputi.github.io/diario-treino/ (modo demonstração).
+- **Aprovação:** quando uma versão é aprovada, ela passa para o ramo `estavel`. Só o que está em `estavel` chega aos clubes.
+- **Sistema ativo (cada clube):** um repositório próprio com GitHub Pages, o seu `config.js` (Supabase do clube) e o arquivo `cliente/atualizar-do-sistema-mae.yml` copiado para `.github/workflows/`. Todo dia ele traz a versão aprovada; ou na hora, em Actions › *Atualizar do sistema mãe* › *Run workflow*. O `config.js` do clube nunca é sobrescrito.
+- Quando a versão nova pede banco novo, Ajustes mostra "Banco desatualizado": rode o `schema.sql` no Supabase do clube (não apaga dados).
+
+## 10. Para os dados nunca se perderem
+
+1. **Lixeira:** nada que se apaga no sistema some; vai para Ajustes › Lixeira e pode ser restaurado.
+2. **Backup diário automático:** crie um repositório **privado** (ex.: `diario-backup-clube`), copie `cliente/backup-diario.yml` para `.github/workflows/` e cadastre os segredos `SUPABASE_URL`, `SUPABASE_KEY`, `BACKUP_EMAIL`, `BACKUP_SENHA` (crie um usuário só para o backup). Todo dia o banco inteiro é copiado; o histórico guarda cada dia e há uma cópia por mês.
+3. **Nunca pausar:** o `manter-ativo.yml` (seção 5). Mesmo pausado, o Supabase guarda os dados e permite restaurar.
+4. **Backup manual:** Ajustes › Backup › Exportar, uma vez por mês, guardado fora (Drive, e-mail).
+Fotos e vídeos ficam no Storage do Supabase e não entram no backup diário (só os dados).
+
 ## Uso no dia a dia (fluxo recomendado)
 
 1. **Trabalhos** → time, treinador e comissão. **Modelo de jogo** → monte momentos, princípios e subprincípios, com descrição e comportamentos-chave de cada um ("Ver documento" gera a versão para imprimir). **Ajustes** → categorias e tipos de sessão.

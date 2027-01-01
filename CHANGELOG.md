@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 5.8 — 01/01/2027
+- config.js: a configuração de cada site (Supabase, nome, escudo e cor do clube) fica fora do index.html; a atualização do sistema mãe nunca mexe nela.
+- Tela de login nova com nome, escudo e cor do clube, mostrar senha e e-mail lembrado.
+- Ajustes › Minha conta (trocar a própria senha) e Usuários (administrador lista quem tem acesso e define senha para quem esqueceu, sem depender de e-mail).
+- Lixeira: nada apagado se perde; restauração em Ajustes.
+- Aviso de banco desatualizado em Ajustes (schema.sql versão 3).
+- Modelos cliente/atualizar-do-sistema-mae.yml (versão aprovada, ramo estavel) e cliente/backup-diario.yml (backup diário num repositório privado).
+- LEIA-ME: seções 8 (login e senhas), 9 (sistema mãe) e 10 (dados nunca se perdem).
+
 ## 5.7 — 01/01/2027
 - Tela inicial: quadro "Atenção" com os atletas em amarelo (atenção) ou vermelho (alerta) por bem-estar, PSE e GPS, e os treinos fora do padrão.
 - Menu "PSE e carga": indicadores do dia, alertas, tabela com carga semanal, aguda:crônica e monotonia, gráficos de carga semanal, PSE por MD e carga por atleta.

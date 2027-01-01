@@ -297,6 +297,8 @@ body.qmode{background:#f3f4f2;margin:0}.qwrap{min-height:100vh;display:flex;just
 .alp{display:flex;flex-direction:column;gap:6px;margin-top:8px}.alpi{border-left:4px solid #e0b400;background:color-mix(in srgb,#f2c200 12%,var(--card));padding:7px 10px;border-radius:4px;font-size:13.5px}.alpi.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
 .prg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.prl{display:grid;grid-template-columns:1fr 70px;gap:2px 8px;align-items:center;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:13px}.prl input{height:32px;text-align:right}.prl small{grid-column:1/-1;color:var(--mut);font-size:11.5px}.prl small:empty{display:none}
 .qlang{display:flex;gap:4px;flex-wrap:wrap;margin:-4px 0 12px}.qlang button{border:1px solid #d5d9de;background:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:#1c1f23}.qlang button.on{background:#1c1f23;color:#fff;border-color:#1c1f23}
+.login{background:linear-gradient(160deg,var(--club),color-mix(in srgb,var(--club) 60%,#000))}.lgf{box-shadow:0 18px 50px rgba(0,0,0,.25)}.lgh{display:flex;gap:14px;align-items:center;margin-bottom:6px}.lgesc{width:56px;height:56px;object-fit:contain;border-radius:10px;background:#fff}.lgini{display:grid;place-items:center;font:700 22px var(--cond);color:#fff;background:var(--club)}.lgt{font:700 26px/1.1 var(--cond)}
+.lgerr{color:var(--bad);margin:0;font-size:13.5px}.lgok{margin:0;font-size:13.5px;background:var(--soft);padding:8px 10px;border-radius:6px}.lgpw{position:relative;display:block}.lgpw input{width:100%;padding-right:78px}.lgver{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mut);font:inherit;font-size:12.5px;cursor:pointer}.lgbtn{height:44px;font-size:16px}.lgrod{margin:4px 0 0;text-align:center}
 </style>
 </head>
 <body>
@@ -555,15 +557,16 @@ td.big{font:600 18px var(--cond)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="config.js"></script>
 <script>
 {
 /* ================== CONFIGURAÇÃO ==================
-   URL e chave "anon public" do Supabase (Project Settings > API).
+   Fica no arquivo config.js (um por site): URL e chave "anon public" do Supabase.
    Vazio = modo local / demonstração. */
-const CONFIG = { url: '', key: '' };
+const CONFIG = Object.assign({ url: '', key: '', nome: '', escudo: '', cor: '', emailSenha: false }, window.DT_CONFIG || {});
 /* ================================================== */
 
-const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+let USER_EMAIL='';const SCHEMA_V=3;const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
 const p2=n=>String(n).padStart(2,'0');
@@ -639,9 +642,9 @@ const DEF={
 const CAT_COR=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#7d8791','#3f8f8f'];
 const catCor=c=>{const i=L.categorias.indexOf(c);return CAT_COR[(i<0?L.categorias.length:i)%CAT_COR.length]};
 const MD=['','MD-6','MD-5','MD-4','MD-3','MD-2','MD-1','MD','MD+1','MD+2','MD+3'];
-const VERSAO='5.7';
+const VERSAO='5.8';
 const SCOPED=['atleta','tarefa','sessao','jogo','ciclo','lesao','bemestar','pse','gps','susp'];
-const ALL={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[],bemestar:[],pse:[],gps:[],susp:[]};
+const ALL={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[],bemestar:[],pse:[],gps:[],susp:[],lixeira:[]};
 const S={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[],bemestar:[],pse:[],gps:[],susp:[]};
 let L=clone(DEF),TRAB=null;
 function refilter(){S.trabalho=ALL.trabalho;const tid=TRAB&&TRAB.id;for(const k of SCOPED)S[k]=ALL[k].filter(o=>o.trab===tid)}
@@ -691,7 +694,10 @@ const DB={
  },
  async del(tipo,id){
   const o=ALL[tipo].find(x=>x.id===id);
-  if(ONLINE){const {error}=await sb.from('registros').delete().eq('id',id);if(error)throw error;const paths=(o&&o.midias||[]).concat(o&&o.foto?[o.foto]:[]).map(m=>m&&m.path).filter(Boolean);if(paths.length)await sb.storage.from('midia').remove(paths).catch(()=>{})}
+  /* nada é apagado de verdade: o registro vai para a lixeira (Ajustes › Lixeira), de onde pode voltar */
+  if(o){const lx={id:'lx_'+id,tipoOrig:tipo,idOrig:id,dados:clone(o),apagadoEm:new Date().toISOString(),por:USER_EMAIL||''};
+   if(ONLINE){const {error}=await sb.from('registros').upsert({id:lx.id,tipo:'lixeira',dados:lx});if(error)throw error;const {error:e2}=await sb.from('registros').delete().eq('id',id);if(e2)throw e2}
+   ALL.lixeira=(ALL.lixeira||[]).filter(x=>x.id!==lx.id);ALL.lixeira.push(lx)}else if(ONLINE){const {error}=await sb.from('registros').delete().eq('id',id);if(error)throw error}
   ALL[tipo]=ALL[tipo].filter(x=>x.id!==id);refilter();if(!ONLINE)DB.persistLocal();
  },
  async upload(file){
@@ -2824,7 +2830,8 @@ function vAjustes(){
  <div class="fg" style="grid-template-columns:1fr">${fld('Supabase URL','u',URL_,'url','placeholder="https://xxxx.supabase.co" id="cu"')}${fld('Chave anon public','k',KEY_,'text','id="ck"')}</div><div class="row" style="margin-top:12px"><button class="btn" data-act="salvaCfg">Conectar</button>${ONLINE?'<button class="btn" data-act="sair">Sair da conta</button>':''}</div><p class="muted sm" style="margin-bottom:0">Base aberta: ${ESPN.via==='proxy'?'via função do Supabase':'acesso direto'} · <button class="btn s g" data-act="limpaCache">limpar cache de jogos</button></p></div>
  <div class="panel pad"><h2>Backup</h2><p class="muted sm">Exporta todos os trabalhos em JSON. Faça uma vez por mês. Importar ${ONLINE?'envia os registros ao Supabase':'mescla com os dados locais'}.</p><div class="row"><button class="btn" data-act="exportar">Exportar backup</button><label class="btn"><input type="file" accept=".json,application/json" hidden id="imp">Importar backup</label>${!ONLINE?'<button class="btn d" data-act="limparDemo">Apagar dados locais</button>':''}</div></div>
  <div class="panel pad"><h2>Sobre</h2><p class="muted sm" style="margin:0">Diário de Treino v${VERSAO}</p></div></div></div>`;
- {const dmP=$('#lfdm'),tw=main.querySelector('.two');if(dmP&&tw){tw.after(dmP);dmP.style.marginTop='22px';dmP.insertAdjacentHTML('afterend',perfRegrasHTML());$('#prg').style.marginTop='22px'}}
+ {const tw0=main.querySelector('.two');if(tw0){tw0.insertAdjacentHTML('beforebegin',`<div id="schemaAviso"></div><div class="two" style="margin-bottom:22px">${contaHTML()}</div>`)}carregarUsuarios();if(ONLINE)sb.rpc('versao_schema').then(({data,error})=>{if(error||num(data)<SCHEMA_V){const a=$('#schemaAviso');if(a)a.innerHTML='<div class="ban" style="margin-bottom:14px"><span><b>Banco desatualizado:</b> rode o schema.sql mais recente no Supabase (SQL Editor › colar › Run). Não apaga dados.</span></div>'}})}
+ {const dmP=$('#lfdm'),tw=main.querySelector('.two');if(dmP&&tw){tw.after(dmP);dmP.style.marginTop='22px';dmP.insertAdjacentHTML('afterend',perfRegrasHTML()+lixeiraHTML());$('#prg').style.marginTop='22px';$('#lixo').style.marginTop='22px'}}
  $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const rows=Array.isArray(d)?d:d.registros;if(!Array.isArray(rows))throw new Error('Arquivo inválido');if(!await ask(`Importar ${rows.length} registros?`,'Importar'))return;await DB.saveMany(rows.filter(r=>r.id&&r.tipo&&r.dados));LS.set('dt_demo',false);escolherTrab();aplicarTime();toast('Backup importado.');go()}catch(err){toast('Erro: '+err.message)}};
 }
 document.addEventListener('change',e=>{if(e.target.id==='rotck'||e.target.id==='rrot'){ROT=e.target.checked;LS.set('dt_rot',ROT);go()}});
@@ -2879,16 +2886,45 @@ function seed(){
 }
 
 /* ================= INÍCIO ================= */
-function loginView(err){document.body.insertAdjacentHTML('afterbegin',`<div class="login" id="login"><form><div class="row" style="gap:12px">${crestH({nome:'DT'})}<div><h1 style="font-size:30px">Entrar</h1><div class="muted sm">Diário de Treino</div></div></div>${err?`<p class="sm" style="color:var(--bad);margin:0">${esc(err)}</p>`:''}<label class="f">E-mail<input name="e" type="email" autocomplete="username" required></label><label class="f">Senha<input name="p" type="password" autocomplete="current-password" required></label><button class="btn p">Entrar</button><button type="button" class="btn g s" id="esq">Esqueci a senha</button></form></div>`);$('#app').style.display='none';
- $('#login form').onsubmit=async e=>{e.preventDefault();const f=e.target;const {error}=await sb.auth.signInWithPassword({email:f.e.value.trim(),password:f.p.value});$('#login').remove();if(error)return loginView('E-mail ou senha incorretos.');$('#app').style.display='';start()};
- $('#esq').onclick=async()=>{const em=$('#login [name=e]').value.trim();if(!em)return toast('Digite o e-mail primeiro.');await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});toast('Se o e-mail existir, chegará um link para redefinir a senha.')}}
+function loginView(err,msg){const C=CONFIG;document.body.insertAdjacentHTML('afterbegin',`<div class="login" id="login" style="${C.cor?`--club:${esc(C.cor)};--acc:${esc(C.cor)}`:''}"><form class="lgf" autocomplete="on">
+ <div class="lgh">${C.escudo?`<img src="${esc(C.escudo)}" alt="" class="lgesc">`:`<div class="lgesc lgini">DT</div>`}<div><div class="lgt">${esc(C.nome||'Diário de Treino')}</div><div class="muted sm">Acesso da comissão técnica</div></div></div>
+ ${err?`<p class="lgerr">${esc(err)}</p>`:''}${msg?`<p class="lgok">${esc(msg)}</p>`:''}
+ <label class="f">E-mail<input name="e" type="email" autocomplete="username" required value="${esc(LS.get('dt_ult_email',''))}"></label>
+ <label class="f">Senha<span class="lgpw"><input name="p" type="password" autocomplete="current-password" required><button type="button" class="lgver" aria-label="Mostrar senha">mostrar</button></span></label>
+ <button class="btn p lgbtn">Entrar</button><button type="button" class="btn g s" id="esq">Esqueci a senha</button>
+ <p class="muted sm lgrod">Seus dados ficam protegidos por login. Só a comissão cadastrada entra.</p></form></div>`);$('#app').style.display='none';
+ $('.lgver').onclick=e=>{const i=$('#login [name=p]');i.type=i.type==='password'?'text':'password';e.target.textContent=i.type==='password'?'mostrar':'ocultar'};
+ $('#login form').onsubmit=async e=>{e.preventDefault();const f=e.target;const b=$('.lgbtn');b.disabled=true;b.textContent='Entrando…';const em=f.e.value.trim();const {error}=await sb.auth.signInWithPassword({email:em,password:f.p.value});$('#login').remove();if(error)return loginView(/fetch|network/i.test(error.message)?'Sem conexão com o servidor. Tente de novo.':'E-mail ou senha incorretos.');LS.set('dt_ult_email',em);USER_EMAIL=em;$('#app').style.display='';start()};
+ $('#esq').onclick=async()=>{const em=$('#login [name=e]').value.trim();
+  if(!C.emailSenha){$('#login').remove();return loginView('',`Peça ao administrador do sistema para definir uma senha nova para você (Ajustes › Usuários). Depois de entrar, troque por uma sua em Ajustes › Minha conta.`)}
+  if(!em)return toast('Digite o e-mail primeiro.');await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});$('#login').remove();loginView('','Se o e-mail estiver cadastrado, chegará um link para criar a senha nova.')}}
+/* Ajustes › Minha conta e Usuários (online) */
+function contaHTML(){if(!ONLINE)return '';const adm=(L.admins||[]).map(x=>x.toLowerCase());const souAdm=adm.includes((USER_EMAIL||'').toLowerCase());
+ return `<div class="panel pad" id="conta"><h2>Minha conta</h2><p class="sm">Conectado como <b>${esc(USER_EMAIL||'')}</b>${souAdm?' · administrador':''}</p>
+ <div class="fg" style="grid-template-columns:1fr 1fr"><label class="f">Senha atual<input type="password" id="cs0" autocomplete="current-password"></label><span></span><label class="f">Senha nova<input type="password" id="cs1" autocomplete="new-password" placeholder="mínimo 8 caracteres"></label><label class="f">Repita a senha nova<input type="password" id="cs2" autocomplete="new-password"></label></div>
+ <div class="row" style="margin-top:10px"><button class="btn p" data-act="trocarSenha">Trocar minha senha</button><button class="btn" data-act="sair">Sair</button></div></div>
+ <div class="panel pad" id="usrs"><h2>Usuários</h2>${souAdm?`<p class="muted sm">Quem pode entrar no sistema. Para incluir alguém: Supabase › Authentication › Users › Add user. Aqui você define uma senha nova para quem esqueceu (sem depender de e-mail).</p><div id="ulist" class="muted sm">Carregando…</div>`
+  :adm.length?`<p class="muted sm">Só administradores (${adm.map(esc).join(', ')}) gerenciam usuários e redefinem senhas.</p>`:`<p class="sm">Ainda não há administrador. O primeiro a assumir passa a poder redefinir senhas da comissão.</p><button class="btn" data-act="virarAdm">Tornar-me administrador</button>`}</div>`}
+async function carregarUsuarios(){const box=$('#ulist');if(!box)return;const {data,error}=await sb.rpc('usuarios_listar');if(error){box.innerHTML=`<span style="color:var(--bad)">Não consegui listar (${esc(error.message)}). Rode o schema.sql mais recente no Supabase.</span>`;return}
+ const adm=(L.admins||[]).map(x=>x.toLowerCase());box.innerHTML=`<div class="scroll"><table><thead><tr><th>E-mail</th><th>Último acesso</th><th></th></tr></thead><tbody>${data.map(u=>`<tr><td><b>${esc(u.email)}</b>${adm.includes(String(u.email).toLowerCase())?' <span class="bdg t">ADM</span>':''}</td><td class="sm">${u.ultimo?new Date(u.ultimo).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'nunca'}</td><td class="r" style="white-space:nowrap"><button class="btn s" data-act="senhaDe" data-id="${esc(u.email)}">Definir senha</button>${adm.includes(String(u.email).toLowerCase())?'':` <button class="btn s g" data-act="admDe" data-id="${esc(u.email)}">Tornar adm</button>`}</td></tr>`).join('')}</tbody></table></div>`}
+ACT.trocarSenha=async()=>{const a=$('#cs0').value,n1=$('#cs1').value,n2=$('#cs2').value;if(!a)return toast('Digite a senha atual.');if(n1.length<8)return toast('A senha nova precisa de pelo menos 8 caracteres.');if(n1!==n2)return toast('As duas senhas novas não são iguais.');
+ const {error:e1}=await sb.auth.signInWithPassword({email:USER_EMAIL,password:a});if(e1)return toast('Senha atual incorreta.');const {error}=await sb.auth.updateUser({password:n1});if(error)return toast('Erro: '+error.message);['#cs0','#cs1','#cs2'].forEach(s=>$(s).value='');toast('Senha trocada.')};
+ACT.senhaDe=async email=>{const s=prompt(`Senha nova para ${email} (mínimo 8 caracteres). Passe para a pessoa e peça que troque em Ajustes › Minha conta.`);if(s==null)return;if(s.length<8)return toast('Mínimo de 8 caracteres.');const {error}=await sb.rpc('usuario_definir_senha',{p_email:email,p_senha:s});toast(error?'Erro: '+error.message:`Senha de ${email} definida.`)};
+ACT.virarAdm=async()=>{try{await salvarL(Object.assign({},L,{admins:[USER_EMAIL]}));toast('Agora você é administrador.');go()}catch(e){toast('Erro: '+e.message)}};
+ACT.admDe=async email=>{if(!confirm(`Tornar ${email} administrador?`))return;try{await salvarL(Object.assign({},L,{admins:[...new Set((L.admins||[]).concat([email]))]}));go()}catch(e){toast('Erro: '+e.message)}};
+/* Ajustes › Lixeira */
+const LX_NOME={atleta:'Atleta',tarefa:'Tarefa',sessao:'Sessão',jogo:'Jogo',ciclo:'Ciclo',lesao:'Lesão',trabalho:'Trabalho',bemestar:'Bem-estar',pse:'PSE',gps:'GPS',susp:'Julgamento'};
+function lxResumo(x){const d=x.dados||{};return d.nome||d.apelido||d.titulo||d.tema||(d.adversario?`x ${d.adversario} ${d.data?fdd(d.data):''}`:'')||(d.atleta&&atl(d.atleta)?nomeA(atl(d.atleta))+(d.data?' · '+fdd(d.data):''):'')||d.data||x.idOrig}
+function lixeiraHTML(){const xs=[...(ALL.lixeira||[])].sort((a,b)=>(b.apagadoEm||'').localeCompare(a.apagadoEm||''));
+ return `<div class="panel pad" id="lixo"><h2>Lixeira</h2><p class="muted sm" style="margin-top:0">Nada que é apagado no sistema se perde: vem para cá e pode ser restaurado a qualquer momento.</p>${xs.length?`<div class="scroll" style="max-height:340px"><table><thead><tr><th>Apagado em</th><th>Tipo</th><th>O quê</th><th>Por</th><th></th></tr></thead><tbody>${xs.slice(0,200).map(x=>`<tr><td class="sm">${x.apagadoEm?new Date(x.apagadoEm).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):''}</td><td>${esc(LX_NOME[x.tipoOrig]||x.tipoOrig)}</td><td>${esc(lxResumo(x))}</td><td class="sm muted">${esc(x.por||'')}</td><td class="r"><button class="btn s" data-act="restaurar" data-id="${x.id}">Restaurar</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted sm">Vazia.</p>'}</div>`}
+ACT.restaurar=async id=>{const x=(ALL.lixeira||[]).find(y=>y.id===id);if(!x)return;try{await DB.saveMany([{id:x.idOrig,tipo:x.tipoOrig,dados:Object.assign({},x.dados,{id:undefined})}]);if(ONLINE){const {error}=await sb.from('registros').delete().eq('id',id);if(error)throw error}ALL.lixeira=ALL.lixeira.filter(y=>y.id!==id);if(!ONLINE)DB.persistLocal();refilter();toast('Restaurado.');go()}catch(e){toast('Erro: '+(e.message||e))}};
 async function start(){try{await DB.loadAll();for(const k of ['jogo'])for(const j of ALL[k])if(j.competicao){const n=ligaPT(j.competicao);if(n!==j.competicao)j.competicao=n}aplicarTime();go()}catch(e){main.innerHTML=`<div class="empty">Erro ao carregar: ${esc(e.message||e)}<br><br>Confira a conexão em Ajustes e se o schema.sql foi executado.</div>`;aplicarTime()}}
 async function boot(){
  {const q=new URLSearchParams(location.search).get('q');if(q)return formAtleta(q)}
  try{await DB.init()}catch(e){main.innerHTML=`<div class="empty">${esc(e.message)}</div>`;return}
  if(ONLINE){const {data}=await sb.auth.getSession();
   sb.auth.onAuthStateChange(async ev=>{if(ev!=='PASSWORD_RECOVERY')return;const m=modal('Nova senha',`<label class="f">Nova senha<input type="password" id="np" minlength="6"></label>`,`<span></span><button class="btn p" data-ok>Salvar</button>`,420);m.querySelector('[data-ok]').onclick=async()=>{const {error}=await sb.auth.updateUser({password:$('#np',m).value});closeModal();toast(error?error.message:'Senha alterada.')}});
-  if(!data.session)return loginView();
+  if(!data.session)return loginView();USER_EMAIL=(data.session.user&&data.session.user.email)||'';
   let t=0;addEventListener('focus',()=>{if(Date.now()-t>60000&&!ov.classList.contains('on')&&location.hash!=='#minutagem'){t=Date.now();DB.loadAll().then(()=>{aplicarTime();go()}).catch(()=>{})}})}
  start();
 }

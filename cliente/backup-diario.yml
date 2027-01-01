@@ -1,0 +1,51 @@
+# Vai num repositório PRIVADO só de backup (ex.: diario-backup-CLUBE), em .github/workflows/
+# Todo dia copia o banco inteiro para backup/registros.json. O histórico do Git guarda
+# cada dia: dá para voltar a qualquer data. Segredos (Settings › Secrets › Actions):
+#   SUPABASE_URL, SUPABASE_KEY (anon public), BACKUP_EMAIL e BACKUP_SENHA
+#   (um usuário criado só para o backup em Supabase › Authentication › Users).
+name: Backup diário
+on:
+  schedule:
+    - cron: "23 6 * * *"     # todo dia, 03:23 de Brasília
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copiar o banco
+        env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_KEY }}
+          EMAIL: ${{ secrets.BACKUP_EMAIL }}
+          SENHA: ${{ secrets.BACKUP_SENHA }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, datetime
+          url, key = os.environ["URL"].rstrip("/"), os.environ["KEY"]
+          def req(path, data=None, headers={}):
+              r = urllib.request.Request(url + path, data=json.dumps(data).encode() if data else None,
+                  headers={"apikey": key, "Content-Type": "application/json", **headers})
+              with urllib.request.urlopen(r, timeout=60) as resp: return json.load(resp)
+          tok = req("/auth/v1/token?grant_type=password", {"email": os.environ["EMAIL"], "password": os.environ["SENHA"]})["access_token"]
+          rows, ini = [], 0
+          while True:
+              lote = req("/rest/v1/registros?select=id,tipo,dados,atualizado&order=id", headers={"Authorization": "Bearer " + tok, "Range": f"{ini}-{ini+999}"})
+              rows += lote
+              if len(lote) < 1000: break
+              ini += 1000
+          if not rows: raise SystemExit("Nenhum registro: confira usuário e senha do backup.")
+          os.makedirs("backup/mensal", exist_ok=True)
+          txt = json.dumps(rows, ensure_ascii=False, indent=1, sort_keys=True)
+          open("backup/registros.json", "w").write(txt)
+          open(f"backup/mensal/{datetime.date.today():%Y-%m}.json", "w").write(txt)
+          print(len(rows), "registros copiados")
+          PY
+      - name: Guardar
+        run: |
+          git config user.name "backup-automatico"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Backup $(date +%F)" && git push)
