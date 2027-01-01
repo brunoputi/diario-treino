@@ -2,7 +2,7 @@
 
 ## 5.9 — 01/01/2027
 - GPS pelo CSV do K-Sport/Catapult: cada atividade separada, total da sessão, aquecimento de jogo fora do total, vários arquivos no mesmo dia somam.
-- Aba GPS nova: Dia (cartões de leitura rápida, tabela com as métricas escolhidas, médias por grupo, % da média de jogo e % do jogo anterior), Atividades (liga cada atividade à tarefa da sessão), Semana (índice relativo ao jogo por dia) e Aguda:crônica.
+- Aba GPS nova: Dia (cartões de leitura rápida, tabela com as métricas escolhidas, médias por grupo, % do mesmo MD, % da média de jogo e % do jogo anterior), Atividades (liga cada atividade à tarefa da sessão), Semana (índice relativo ao jogo por dia), Por MD (padrão de cada dia do microciclo por atleta) e Aguda:crônica.
 - Escolha de métricas e cartões (Métricas) para todo o sistema.
 - PSE pelo PDF do clube (imagem): leitura pela cor e pelo desenho dos números, com conferência antes de salvar.
 - PSE e bem-estar no formato do relatório do clube: média do grupo, distribuição, cartões por atleta, análise longitudinal e matriz por dia.
