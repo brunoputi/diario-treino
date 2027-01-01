@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 5.12
+- Sistema mãe › Versões: botão "Liberar vX aos clientes" (passa a versão ao ramo estável e manda cada cliente ativo atualizar na hora), "Voltar à anterior" e histórico. Avisa quando a versão precisa de banco novo. Função liberar-versao + segredo GITHUB_TOKEN_LIBERAR.
+
 ## 5.11
 - Excluir usuário: em Ajustes › Usuários (administrador do cliente) e no Sistema mãe › Usuários. Apaga só o acesso; tudo o que a pessoa lançou continua. Ninguém exclui a si mesmo nem o suporte (schema 6).
 
