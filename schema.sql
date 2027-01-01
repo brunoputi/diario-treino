@@ -122,6 +122,8 @@ begin
    where lower(email) = lower(p_email);
   if not found then raise exception 'usuário não encontrado'; end if;
 end $$;
+revoke execute on function public.eh_admin() from anon, public;
+grant execute on function public.eh_admin() to authenticated;
 revoke execute on function public.usuarios_listar() from anon, public;
 revoke execute on function public.usuario_definir_senha(text, text) from anon, public;
 grant execute on function public.usuarios_listar() to authenticated;
@@ -161,7 +163,7 @@ end $$;
 grant execute on function public.licenca_status(text, text) to anon, authenticated;
 
 -- 7) Versão deste arquivo (o sistema avisa em Ajustes quando o banco está desatualizado)
-create or replace function public.versao_schema() returns int language sql immutable as $$ select 4 $$;
+create or replace function public.versao_schema() returns int language sql immutable set search_path = public as $$ select 4 $$;
 grant execute on function public.versao_schema() to anon, authenticated;
 
 -- 8) Consulta útil: espaço usado
