@@ -59,7 +59,9 @@ begin
     raise exception 'link inválido';
   end if;
   return coalesce((select jsonb_agg(jsonb_build_object('id', id,
-      'nome', coalesce(nullif(dados->>'apelido',''), dados->>'nome'), 'numero', coalesce(dados->>'numero',''))
+      'nome', coalesce(nullif(dados->>'apelido',''), dados->>'nome'), 'numero', coalesce(dados->>'numero',''),
+      'nomeCompleto', coalesce(dados->>'nome',''), 'posicao', coalesce(dados->>'posicao',''), 'espnId', coalesce(dados->>'espnId',''),
+      'foto', case when coalesce(dados->'foto'->>'url','') like 'http%' then dados->'foto'->>'url' else '' end)
       order by coalesce(nullif(dados->>'apelido',''), dados->>'nome'))
     from registros where tipo = 'atleta' and coalesce(dados->>'status','ativo') not in ('inativo')
       and coalesce(dados->>'trab','') = coalesce(cfg->>'trabAtual', dados->>'trab','')), '[]'::jsonb);
@@ -86,7 +88,8 @@ begin
     d := jsonb_build_object('atleta', p_dados->>'atleta', 'data', dia,
       'sono', least(greatest((p_dados->>'sono')::numeric, 0), 10), 'estresse', least(greatest((p_dados->>'estresse')::numeric, 0), 10),
       'cansaco', least(greatest((p_dados->>'cansaco')::numeric, 0), 10), 'dor', least(greatest((p_dados->>'dor')::numeric, 0), 10),
-      'local', left(coalesce(p_dados->>'local',''), 200));
+      'local', left(coalesce(p_dados->>'local',''), 300), 'dores', coalesce(p_dados->'dores','[]'::jsonb),
+      'peso', p_dados->'peso', 'obs', left(coalesce(p_dados->>'obs',''), 300));
   end if;
   d := d || jsonb_build_object('trab', a->>'trab', 'fonte', 'questionário', 'atualizado', now());
   insert into registros (id, tipo, dados, atualizado) values (rid, t, d, now())
@@ -107,7 +110,8 @@ create or replace function public.usuarios_listar() returns jsonb
 language plpgsql security definer set search_path = public, auth as $$
 begin
   if not public.eh_admin() then raise exception 'sem permissão'; end if;
-  return (select coalesce(jsonb_agg(jsonb_build_object('email', email, 'criado', created_at, 'ultimo', last_sign_in_at) order by email), '[]'::jsonb) from auth.users);
+  return (select coalesce(jsonb_agg(jsonb_build_object('email', email, 'criado', created_at, 'ultimo', last_sign_in_at,
+    'bloqueado', coalesce(banned_until > now(), false)) order by email), '[]'::jsonb) from auth.users);
 end $$;
 create or replace function public.usuario_definir_senha(p_email text, p_senha text) returns void
 language plpgsql security definer set search_path = public, auth, extensions as $$
@@ -123,8 +127,41 @@ revoke execute on function public.usuario_definir_senha(text, text) from anon, p
 grant execute on function public.usuarios_listar() to authenticated;
 grant execute on function public.usuario_definir_senha(text, text) to authenticated;
 
+-- 6b) Bloquear e liberar quem entra (Ajustes › Usuários). Quem está bloqueado não consegue entrar nem renovar o acesso.
+create or replace function public.usuario_bloquear(p_email text, p_bloq boolean) returns void
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.eh_admin() then raise exception 'sem permissão'; end if;
+  if lower(p_email) = lower(coalesce(auth.jwt()->>'email','')) then raise exception 'você não pode bloquear a si mesmo'; end if;
+  update auth.users set banned_until = case when p_bloq then 'infinity'::timestamptz else null end, updated_at = now()
+   where lower(email) = lower(p_email);
+  if not found then raise exception 'usuário não encontrado'; end if;
+end $$;
+revoke execute on function public.usuario_bloquear(text, boolean) from anon, public;
+grant execute on function public.usuario_bloquear(text, boolean) to authenticated;
+
+-- 6c) Sistema mãe: só tem efeito no Supabase do sistema mãe (onde ficam os registros tipo 'licenca').
+--     O site de cada cliente pergunta aqui se está liberado, quais módulos e qual marca usar.
+create or replace function public.licenca_status(p_token text, p_versao text default '') returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare r record; d jsonb; st text; beta jsonb;
+begin
+  select id, dados into r from registros where tipo = 'licenca' and dados->>'token' = p_token limit 1;
+  if r.id is null then return jsonb_build_object('ok', true, 'status', 'desconhecida'); end if;
+  d := r.dados;
+  st := case when d->>'status' = 'bloqueado' then 'bloqueado'
+             when d->>'status' = 'teste' and coalesce(d->>'teste_ate','') <> '' and (d->>'teste_ate')::date < current_date then 'expirado'
+             else coalesce(d->>'status','ativo') end;
+  select coalesce(dados->'maeBeta','[]'::jsonb) into beta from registros where tipo = 'config' limit 1;
+  update registros set dados = dados || jsonb_build_object('visto', now(), 'versao', left(coalesce(p_versao,''), 12)) where id = r.id;
+  return jsonb_build_object('ok', st not in ('bloqueado','expirado'), 'status', st, 'ate', d->>'teste_ate',
+    'modulos', coalesce(d->'modulos','{}'::jsonb), 'beta', coalesce(beta,'[]'::jsonb), 'marca', coalesce(d->'marca','{}'::jsonb),
+    'msg', coalesce(d->>'msg',''), 'contato', coalesce(d->>'contato',''));
+end $$;
+grant execute on function public.licenca_status(text, text) to anon, authenticated;
+
 -- 7) Versão deste arquivo (o sistema avisa em Ajustes quando o banco está desatualizado)
-create or replace function public.versao_schema() returns int language sql immutable as $$ select 3 $$;
+create or replace function public.versao_schema() returns int language sql immutable as $$ select 4 $$;
 grant execute on function public.versao_schema() to anon, authenticated;
 
 -- 8) Consulta útil: espaço usado

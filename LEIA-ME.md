@@ -98,6 +98,32 @@ O link só mostra os nomes do elenco e grava respostas; não dá acesso a mais n
 - **Sistema ativo (cada clube):** um repositório próprio com GitHub Pages, o seu `config.js` (Supabase do clube) e o arquivo `cliente/atualizar-do-sistema-mae.yml` copiado para `.github/workflows/`. Todo dia ele traz a versão aprovada; ou na hora, em Actions › *Atualizar do sistema mãe* › *Run workflow*. O `config.js` do clube nunca é sobrescrito.
 - Quando a versão nova pede banco novo, Ajustes mostra "Banco desatualizado": rode o `schema.sql` no Supabase do clube (não apaga dados).
 
+### 9.1 Painel do sistema mãe (clientes, teste, bloqueio, módulos, marca)
+
+1. No site do sistema mãe, o `config.js` tem `mae: true` e o Supabase **seu** (o do sistema mãe, não o de um cliente). Rode o `schema.sql` nele.
+2. Aparece no menu **Sistema mãe**. Ali: **Novo cliente** (clube, treinador, escolinha…), **Bloquear/Liberar**, **+7 / +30 dias de teste**, **Tornar ativo**, **Editar** (marca que aparece no sistema deles: nome do sistema, nome do cliente, logo e cor; e quais módulos ficam liberados) e **config.js** (gera o arquivo pronto do site do cliente).
+3. **Módulos em evolução:** marque o que ainda está sendo construído. Fica desligado em todos os clientes, menos nos que você liberar um a um.
+4. O site do cliente consulta a licença ao abrir. Bloqueado ou teste vencido: aparece a tela "Acesso suspenso" com a sua mensagem e o seu contato; **os dados não são apagados**. Se o sistema mãe estiver fora do ar, o site do cliente continua funcionando com a última resposta por até 15 dias.
+5. **Ver exemplos de tudo:** abre o sistema com `?demo=1` (dados fictícios de cartões e suspensões, GPS por atividade, bem-estar com dor repetida, PSE, DM). Fica só no navegador e nunca mistura com dados reais.
+
+**Limite honesto:** o bloqueio é feito pelo próprio site. Se o repositório do site estiver na conta do cliente, quem entende de código consegue tirar a consulta. Para o bloqueio valer de verdade, o repositório do site (GitHub Pages) deve ficar na **sua** conta; o Supabase com os dados pode continuar no e-mail do cliente.
+
+### 9.2 Bloquear alguém da comissão
+
+Ajustes › Usuários › **Bloquear** (só administrador). A pessoa não consegue mais entrar nem renovar o acesso; **Liberar** desfaz. Precisa do `schema.sql` versão 4.
+
+## 7.1 GPS pelo CSV (cada atividade separada)
+
+Exporte do GPS o relatório CSV do treino ou do jogo (o "ctr-report", com as colunas Player Name, Period Name…) e arraste em Performance › Importar. Pode ser vários de uma vez.
+- O sistema lê cada atividade (Rondo, JR 5v5, 1T, 2T…) e o total da sessão. No **jogo**, os aquecimentos ficam guardados mas **fora do total** do dia (dá para marcar ao importar). Dois arquivos no mesmo dia (ex.: fisio de manhã e treino à tarde) somam.
+- **Métricas:** botão Métricas na aba GPS escolhe as colunas e os cartões de leitura rápida (DT, MPM, HSR, % HSR, sprint, nº sprints, vel. máx., ACC/DCC, RHIE, Player Load, faixas de velocidade etc.).
+- **Atividades:** liga cada atividade do GPS à tarefa da sessão; o resultado aparece dentro da sessão, na tarefa.
+- Nomes como "Zapelli B." são reconhecidos pelo elenco; os que não forem, você escolhe uma vez e o sistema aprende.
+
+## 7.2 PSE pelo PDF do clube
+
+O PDF de PSE do clube é uma imagem (não tem texto). O sistema acha a tabela "PSE individual por dia", lê os números pela cor e pelo desenho e mostra tudo para **conferir antes de salvar** (casas com borda amarela = leitura menos segura). Precisa de internet na primeira leitura (baixa o leitor de imagem).
+
 ## 10. Para os dados nunca se perderem
 
 1. **Lixeira:** nada que se apaga no sistema some; vai para Ajustes › Lixeira e pode ser restaurado.

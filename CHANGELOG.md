@@ -1,5 +1,19 @@
 # Histórico de versões
 
+## 5.9 — 01/01/2027
+- GPS pelo CSV do K-Sport/Catapult: cada atividade separada, total da sessão, aquecimento de jogo fora do total, vários arquivos no mesmo dia somam.
+- Aba GPS nova: Dia (cartões de leitura rápida, tabela com as métricas escolhidas, médias por grupo, % da média de jogo e % do jogo anterior), Atividades (liga cada atividade à tarefa da sessão), Semana (índice relativo ao jogo por dia) e Aguda:crônica.
+- Escolha de métricas e cartões (Métricas) para todo o sistema.
+- PSE pelo PDF do clube (imagem): leitura pela cor e pelo desenho dos números, com conferência antes de salvar.
+- PSE e bem-estar no formato do relatório do clube: média do grupo, distribuição, cartões por atleta, análise longitudinal e matriz por dia.
+- Questionário do atleta novo: foto e busca, rostos de 1 a 7, barra de progresso, dor marcada tocando no corpo (frente e costas) com intensidade por local, tela de confirmação; 4 idiomas.
+- Aviso de dor no mesmo local em vários dias (Início e Bem-estar); regra em Ajustes › Performance.
+- Sessões em cartões por semana; cada tarefa da sessão com os próprios arquivos (foto, vídeo, PDF, planilha) e o GPS da atividade.
+- Relatórios: marcar campos não volta mais a tela para o topo.
+- Sistema mãe: painel de clientes (teste, bloqueio, módulos, marca de cada um, config.js pronto), módulos em evolução, tela de acesso suspenso, exemplos de tudo em ?demo=1.
+- Ajustes › Usuários: bloquear e liberar quem entra.
+- schema.sql versão 4: questionário com foto e dor por local, bloqueio de usuário, consulta de licença.
+
 ## 5.8 — 01/01/2027
 - config.js: a configuração de cada site (Supabase, nome, escudo e cor do clube) fica fora do index.html; a atualização do sistema mãe nunca mexe nela.
 - Tela de login nova com nome, escudo e cor do clube, mostrar senha e e-mail lembrado.
