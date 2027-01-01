@@ -69,6 +69,18 @@ Abra o endereço no Safari/Chrome → *Compartilhar › Adicionar à Tela de In�
 
 ---
 
+
+## 7. Questionário por link (bem-estar e PSE dos atletas)
+
+Precisa do Supabase (passos 1 e 2) — o plano gratuito basta.
+1. Rode de novo o `schema.sql` mais recente no **SQL Editor** (pode rodar por cima: ele não apaga dados). Ele cria as duas funções que o link usa.
+2. No sistema: **Performance › Questionário por link › Criar o link** → **Copiar** → mande no grupo dos atletas.
+3. O atleta abre no celular, escolhe o idioma (português, espanhol, inglês ou francês), toca no nome e responde. O celular lembra o nome e o idioma nas próximas vezes.
+4. Antes do treino: bem-estar (sono, estresse e cansaço de 1 a 7; dor de 0 a 7 e onde dói). Depois do treino: PSE (0 a 10). A resposta cai no dia e no atleta; se ele responder de novo no mesmo dia, vale a última.
+5. Se o link vazar: **Gerar link novo** (o antigo para de funcionar).
+
+O link só mostra os nomes do elenco e grava respostas; não dá acesso a mais nada. A chave que vai no link é a *anon public*, feita para ficar pública.
+
 ## Uso no dia a dia (fluxo recomendado)
 
 1. **Trabalhos** → time, treinador e comissão. **Modelo de jogo** → monte momentos, princípios e subprincípios, com descrição e comportamentos-chave de cada um ("Ver documento" gera a versão para imprimir). **Ajustes** → categorias e tipos de sessão.

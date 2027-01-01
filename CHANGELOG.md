@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 5.7 — 01/01/2027
+- Tela inicial: quadro "Atenção" com os atletas em amarelo (atenção) ou vermelho (alerta) por bem-estar, PSE e GPS, e os treinos fora do padrão.
+- Menu "PSE e carga": indicadores do dia, alertas, tabela com carga semanal, aguda:crônica e monotonia, gráficos de carga semanal, PSE por MD e carga por atleta.
+- Treino fora do padrão: média do elenco (distância total, intensa, PSE e carga) comparada com os últimos treinos do mesmo MD; aparece na tela inicial, na Performance e na ficha da sessão.
+- Ajustes › Performance: regras de alerta editáveis (bem-estar, dor, aguda:crônica, monotonia, PSE, GPS, % do padrão, dias na tela inicial).
+- Questionário por link em português, espanhol, inglês e francês (as respostas são salvas em português).
+- LEIA-ME: passo a passo do questionário por link.
+
 ## 5.6 — 01/01/2027
 - Jogos › Cartões e suspensões: por competição, amarelos no ciclo (zerados nas datas de Ajustes), total, vermelhos, situação para o próximo jogo (suspenso com motivo e jogos restantes, pendurado, liberado) e histórico.
 - Suspensão por julgamento (STJD/TJD): pena total em jogos a partir da data do julgamento, descontando sozinho o jogo automático do vermelho; vale para uma competição ou todas; editar e excluir.
