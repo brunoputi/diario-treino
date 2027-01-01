@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 5.13
+- Sistema mãe sempre com todos os módulos. Causa: os sites dos clientes ficam no mesmo endereço (brunoputi.github.io) e o sistema mãe lia a licença guardada pelo site do cliente. Agora cada cliente guarda suas preferências com prefixo próprio, e a Conexão manual só vale em site sem config.js.
+- Fotos: ao enviar foto de atleta, treinador ou comissão abre "Enquadrar foto" (arrastar + zoom, círculo de guia); botão "Ajustar" para fotos já enviadas. Fotos da ESPN aproximadas no rosto.
+- Ajustes: "Trocar minha senha" abre numa janela (sem campos de senha à vista); cliente que não é administrador não vê o painel Usuários.
+- Trabalhos: excluir trabalho arquivado vazio (vai para a Lixeira).
+- Sistema mãe: "Criar dados de exemplo aqui" (trabalho EXEMPLO com todos os setores, marcado) e "Apagar dados de exemplo".
+
 ## 5.12
 - Sistema mãe › Versões: botão "Liberar vX aos clientes" (passa a versão ao ramo estável e manda cada cliente ativo atualizar na hora), "Voltar à anterior" e histórico. Avisa quando a versão precisa de banco novo. Função liberar-versao + segredo GITHUB_TOKEN_LIBERAR.
 

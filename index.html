@@ -392,6 +392,12 @@ body.qmode{background:#f4f5f3}.qwrap2{max-width:760px;margin:0 auto;padding:18px
 @media (max-width:560px){.qfs{grid-template-columns:repeat(4,minmax(0,1fr))}.qfs[style*="--n:11"]{grid-template-columns:repeat(4,minmax(0,1fr))}.qtt h1{font-size:25px}.qtp{margin-left:0}}
 
 .gxt td{padding:4px 6px}.gxt input:not([type=checkbox]):not([type=color]),.gxt select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--card)}
+.crp{position:fixed;inset:0;z-index:9999;background:rgba(10,12,10,.55);display:grid;place-items:center;padding:16px}
+.crpb{background:var(--card,#fff);border-radius:12px;padding:20px;width:min(360px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35)}.crpb h2{margin:0 0 4px}
+.crpv{position:relative;width:280px;height:280px;margin:12px auto 0;touch-action:none}.crpv canvas{width:280px;height:280px;display:block;cursor:grab;border-radius:6px}.crpv canvas:active{cursor:grabbing}
+.crpv i{position:absolute;inset:0;pointer-events:none;border-radius:6px;background:radial-gradient(circle at center,transparent 0 139px,rgba(255,255,255,.72) 140px)}
+.crpz{display:flex;align-items:center;gap:10px;margin-top:12px}.crpz input{flex:1;accent-color:var(--acc)}.crpz span{font-weight:700;color:var(--mut);width:12px;text-align:center}
+.av img.espn{transform:scale(1.45);transform-origin:50% 12%}
 /* fotos de pessoas: enquadra pelo rosto (parte de cima), não pelo centro */
 .av img,.ahero-f img,.qa img,.qid img,.bph img{object-position:50% 18%}
 </style>
@@ -681,10 +687,12 @@ const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n
 const clone=o=>JSON.parse(JSON.stringify(o));
 const ini=n=>String(n||'?').split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 const norm=t=>String(t||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
-const LSK=k=>DEMO&&/^dt_(dados|demo|trab_view|pftab|gaba)$/.test(k)?'demo_'+k:k;
+// sites de clientes ficam no mesmo endereço (brunoputi.github.io) que o sistema mãe: cada um guarda as preferências com o próprio prefixo
+const LSPFX=CONFIG.licenca?'c_'+CONFIG.licenca+'_':'';
+const LSK=k=>LSPFX+(DEMO&&/^dt_(dados|demo|trab_view|pftab|gaba)$/.test(k)?'demo_'+k:k);
 const LS={get(k,d){k=LSK(k);try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){k=LSK(k);try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 
-const cfg=LS.get('dt_cfg',null)||{};
+const cfg=(!CONFIG.url&&LS.get('dt_cfg',null))||{};
 const URL_=cfg.url||CONFIG.url, KEY_=cfg.key||CONFIG.key;
 const ONLINE=!DEMO&&!!(URL_&&KEY_);
 let sb=null;
@@ -740,7 +748,7 @@ const DEF={
 const CAT_COR=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#7d8791','#3f8f8f'];
 const catCor=c=>{const i=L.categorias.indexOf(c);return CAT_COR[(i<0?L.categorias.length:i)%CAT_COR.length]};
 const MD=['','MD-6','MD-5','MD-4','MD-3','MD-2','MD-1','MD','MD+1','MD+2','MD+3'];
-const VERSAO='5.12';
+const VERSAO='5.13';
 const SCOPED=['atleta','tarefa','sessao','jogo','ciclo','lesao','bemestar','pse','gps','susp'];
 const ALL={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[],bemestar:[],pse:[],gps:[],susp:[],lixeira:[],licenca:[]};
 const S={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[],bemestar:[],pse:[],gps:[],susp:[]};
@@ -809,6 +817,22 @@ const DB={
  },
  async rmFile(m){if(ONLINE&&m&&m.path)await sb.storage.from('midia').remove([m.path]).catch(()=>{})}
 };
+/* ---------- Enquadrar foto de pessoa: arrastar + zoom, sai quadrada 500×500 com o rosto no centro ---------- */
+function enquadrar(src){return new Promise(res=>{const blobUrl=src instanceof Blob?URL.createObjectURL(src):null;const img=new Image();if(!blobUrl)img.crossOrigin='anonymous';
+ img.onerror=()=>{toast('Não consegui abrir essa foto para ajustar.');res(null)};
+ img.onload=()=>{const V=280,OUT=500,W=img.naturalWidth,H=img.naturalHeight,s0=V/Math.min(W,H);let z=1,x=0,y=0;
+  if(H>W)y=(H*s0-V)/2*.85; // foto em pé: começa pela parte de cima, onde fica o rosto
+  const ov2=document.createElement('div');ov2.className='crp';ov2.innerHTML=`<div class="crpb" role="dialog" aria-modal="true"><h2>Enquadrar foto</h2><p class="muted sm">Arraste a foto e use o zoom até o rosto ficar no centro do círculo.</p><div class="crpv"><canvas width="${V*2}" height="${V*2}"></canvas><i></i></div><label class="crpz"><span>−</span><input type="range" min="0.5" max="3" step="0.01" value="1"><span>+</span></label><div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-cx>Cancelar</button><button class="btn p" data-ok>Usar foto</button></div></div>`;document.body.append(ov2);
+  const cv=ov2.querySelector('canvas'),g=cv.getContext('2d'),rg=ov2.querySelector('input');
+  const lim=()=>{const sw=W*s0*z,sh=H*s0*z;const mx=Math.max(0,(sw-V)/2),my=Math.max(0,(sh-V)/2);x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y))};
+  const draw=(ctx,S)=>{const k=S/V;ctx.fillStyle='#eef0ed';ctx.fillRect(0,0,S,S);const sw=W*s0*z*k,sh=H*s0*z*k;ctx.drawImage(img,S/2-sw/2+x*k,S/2-sh/2+y*k,sw,sh)};
+  const redraw=()=>{lim();draw(g,V*2)};redraw();
+  let dr=null;cv.onpointerdown=e=>{dr={px:e.clientX,py:e.clientY,x,y};cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!dr)return;x=dr.x+(e.clientX-dr.px);y=dr.y+(e.clientY-dr.py);redraw()};cv.onpointerup=cv.onpointercancel=()=>{dr=null};
+  rg.oninput=()=>{z=+rg.value;redraw()};cv.onwheel=e=>{e.preventDefault();z=Math.max(.5,Math.min(3,z*(e.deltaY<0?1.06:1/1.06)));rg.value=z;redraw()};
+  const fim=v=>{ov2.remove();if(blobUrl)URL.revokeObjectURL(blobUrl);res(v)};
+  ov2.querySelector('[data-cx]').onclick=()=>fim(null);ov2.onclick=e=>{if(e.target===ov2)fim(null)};
+  ov2.querySelector('[data-ok]').onclick=()=>{const c=document.createElement('canvas');c.width=c.height=OUT;draw(c.getContext('2d'),OUT);try{c.toBlob(b=>fim(b?new File([b],'foto.jpg',{type:'image/jpeg'}):null),'image/jpeg',.86)}catch(e){toast('Essa foto não pode ser ajustada aqui. Envie o arquivo de novo.');fim(null)}}};
+ img.src=blobUrl||src})}
 function shrink(file,max,q){return new Promise(res=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{let{width:w,height:h}=img;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>res(b||file),'image/jpeg',q)};img.onerror=()=>{URL.revokeObjectURL(u);res(file)};img.src=u})}
 function toDataURL(b){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}
 
@@ -930,7 +954,7 @@ const sel=(lab,name,arr,val,blank,cls='')=>`<label class="f ${cls}">${esc(lab)}<
 const txa=(lab,name,val,cls='w')=>`<label class="f ${cls}">${esc(lab)}<textarea name="${name}">${esc(val??'')}</textarea></label>`;
 function readForm(root,obj){$$('[name]',root).forEach(el=>{obj[el.name]=el.type==='number'?(el.value===''?'':num(el.value)):el.type==='checkbox'?el.checked:el.value.trim()});return obj}
 const headshot=a=>a&&a.espnId?`https://a.espncdn.com/i/headshots/soccer/players/full/${a.espnId}.png`:'';
-const av=(a,l)=>{const u=a&&a.foto&&a.foto.url||headshot(a);const t=esc(a&&(a.numero||ini(a.nome))||'?');return `<span class="av ${l?'l':''}">${u?`<img src="${esc(u)}" alt="" onerror="this.replaceWith(document.createTextNode('${t.replace(/'/g,'')}'))">`:t}</span>`};
+const av=(a,l)=>{const u=a&&a.foto&&a.foto.url||headshot(a);const t=esc(a&&(a.numero||ini(a.nome))||'?');return `<span class="av ${l?'l':''}">${u?`<img src="${esc(u)}" ${a.foto&&a.foto.url?'':'class="espn"'} alt="" onerror="this.replaceWith(document.createTextNode('${t.replace(/'/g,'')}'))">`:t}</span>`};
 const crestH=(t,cls='')=>{const n=esc(ini(t&&t.nome||'?'));return t&&t.logo?`<span class="crest ${cls}"><img src="${esc(t.logo)}" alt="" onerror="this.parentNode.classList.add('nologo');this.replaceWith(document.createTextNode('${n.replace(/'/g,'')}'))"></span>`:`<span class="crest nologo ${cls}">${n}</span>`};
 const atl=id=>S.atleta.find(a=>a.id===id);
 const tar=id=>S.tarefa.find(t=>t.id===id);
@@ -1988,7 +2012,7 @@ function fichaAtleta(id,pos){
   ${jg.length?`<div><div class="muted sm" style="margin-bottom:4px">Minutos nos últimos ${jg.length} jogos</div><div class="seq">${jg.map(j=>{const q=(j.atletas||{})[id];const m=q?num(q.min):0;return `<i class="${q&&!m?'b':''}" style="height:${q?Math.max(4,m/(j.duracao||95)*46):2}px;${q?'':'background:transparent;border-bottom:1px dashed var(--line)'}" title="${esc(fdd(j.data)+' '+j.adversario+': '+(q?m+'′':'não relacionado'))}"></i>`}).join('')}</div></div>`:''}`}
  const P=L.posicoes;
  const m=modal(novo?'Novo atleta':nomeA(o),`
- <div class="prof"><label class="qfoto" id="qf" style="${o.foto?`background-image:url('${esc(o.foto.url)}')`:''}"><input type="file" accept="image/*" hidden id="qup"><span>${o.foto?'':'Foto'}</span></label><div><h2 id="phd">${esc(nomeA(o)||'Novo atleta')}${novo?'':badgeDM(id)}</h2><div class="muted sm" id="psub">${esc([o.posicao,o.nasc?idade(o.nasc)+' anos':'',o.nacionalidade].filter(Boolean).join(' · '))}</div></div></div>
+ <div class="prof"><label class="qfoto" id="qf" style="${o.foto?`background-image:url('${esc(o.foto.url)}')`:''}"><input type="file" accept="image/*" hidden id="qup"><span>${o.foto?'':'Foto'}</span></label>${o.foto?'<button type="button" class="btn s g" data-fadj style="align-self:end;margin-left:-6px">Ajustar</button>':''}<div><h2 id="phd">${esc(nomeA(o)||'Novo atleta')}${novo?'':badgeDM(id)}</h2><div class="muted sm" id="psub">${esc([o.posicao,o.nasc?idade(o.nasc)+' anos':'',o.nacionalidade].filter(Boolean).join(' · '))}</div></div></div>
  ${cab}
  <div class="fg" id="af">
  <div class="w"><h3>Identificação</h3></div>
@@ -2006,7 +2030,8 @@ function fichaAtleta(id,pos){
  `<div class="row">${novo?'':'<button class="btn d" data-del>Excluir</button>'}</div><div class="row"><button class="btn" data-close>Fechar</button>${novo?'<button class="btn" data-q="1">Salvar e adicionar outro</button>':''}<button class="btn p" data-q="0">Salvar</button></div>`,820);
  const drawV=()=>{$('#vids',m).innerHTML=o.videos.length?videosHTML(o.videos,true):'<span class="muted sm">Nenhum vídeo. Cole um link do YouTube (pode ser “não listado”).</span>'};drawV();
  setTimeout(()=>{if(novo)$('[name=nome]',m).focus()},50);
- $('#qup',m).onchange=async e=>{const f=e.target.files[0];if(!f)return;const qf=$('#qf',m);qf.querySelector('span').textContent='Enviando…';try{const smb=await shrink(f,500,.82);const old=o.foto;o.foto=await DB.upload(new File([smb],'foto.jpg',{type:'image/jpeg'}));if(old)DB.rmFile(old);qf.style.backgroundImage=`url("${o.foto.url}")`;qf.querySelector('span').textContent=''}catch(err){qf.querySelector('span').textContent='Foto';toast(err.message)}};
+ $('#qup',m).onchange=async e=>{const f=e.target.files[0];if(!f)return;const qf=$('#qf',m);qf.querySelector('span').textContent='Enviando…';try{const smb=await enquadrar(f);if(!smb){qf.querySelector('span').textContent=o.foto?'':'Foto';return}const old=o.foto;o.foto=await DB.upload(new File([smb],'foto.jpg',{type:'image/jpeg'}));if(old)DB.rmFile(old);qf.style.backgroundImage=`url("${o.foto.url}")`;qf.querySelector('span').textContent=''}catch(err){qf.querySelector('span').textContent='Foto';toast(err.message)}};
+ const fa=$('[data-fadj]',m);if(fa)fa.onclick=async()=>{const b=await enquadrar(o.foto.url);if(!b)return;const qf=$('#qf',m);try{const old=o.foto;o.foto=await DB.upload(b);if(old)DB.rmFile(old);qf.style.backgroundImage=`url("${o.foto.url}")`;toast('Foto ajustada. Salve o atleta.')}catch(err){toast(err.message)}};
  const limpar=()=>{$$('#af [name]',m).forEach(el=>{if(el.name==='status')el.value='ativo';else if(el.name!=='posicao')el.value=''});Object.assign(o,{foto:null,videos:[]});const qf=$('#qf',m);qf.style.backgroundImage='';qf.querySelector('span').textContent='Foto';drawV();$('[name=nome]',m).focus()};
  const salvar=async outro=>{readForm($('#af',m),o);if(!o.nome){$('[name=nome]',m).focus();return toast('Digite o nome.')}
   try{await DB.save('atleta',o)}catch(err){return toast('Erro: '+(err.message||err))}feitos.push(nomeA(o));if(location.hash==='#atletas')vAtletas();if(location.hash==='#atleta')vAtleta();
@@ -2776,8 +2801,12 @@ function vTrabalho(){
  <div class="panel pad"><div class="trabhd"><div class="teamhd">${crestH({nome:nomeT(t),logo:t.time&&t.time.logo})}<div><div class="muted sm">${t.id===L.trabAtual?'Trabalho atual':'Trabalho arquivado'} · ${periodoT(t)}</div><h1 style="font-size:34px">${esc(nomeT(t))}</h1><div class="muted sm">${esc([t.time&&t.time.sub,t.time&&t.time.espnId?'jogos via '+FONTE.nome(t.time.espnId):'sem vínculo com a base de jogos'].filter(Boolean).join(' · '))}</div></div></div><button class="btn" data-act="editTrab" data-id="${t.id}">Editar dados</button></div>
  <div class="com"><div class="coach" style="grid-column:span 2;border-color:var(--ink)">${av({nome:tec.nome,foto:tec.foto},1)}<span><small>Treinador</small><b style="font:700 22px var(--cond)">${esc(tec.nome||'Não definido')}</b></span></div>${(t.comissao||[]).map(c=>`<div class="row" style="gap:10px;flex-wrap:nowrap">${av({nome:c.nome,foto:c.foto})}<span><small>${esc(c.funcao||'Comissão')}</small>${esc(c.nome)}</span></div>`).join('')}</div>
  <div class="kpis" style="margin:16px 0 0">${[[st.ses,'sessões realizadas'],[`${st.v}-${st.e}-${st.d}`,'V-E-D'],[st.atl,'atletas ativos'],[st.tar,'tarefas no banco'],[nSubs(t),'subprincípios no modelo']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>${t.obs?`<p class="muted" style="white-space:pre-wrap">${esc(t.obs)}</p>`:''}</div>
- <div class="sec"><h2>Histórico de trabalhos</h2><div class="list">${lista.map(x=>{const s=statsT(x);return `<div class="li" style="grid-template-columns:44px minmax(0,1fr) auto;cursor:default">${crestH({nome:nomeT(x),logo:x.time&&x.time.logo},'sm')}<div><h3>${esc(nomeT(x))}</h3><div class="meta sm muted"><span>Téc. ${esc(x.treinador&&x.treinador.nome||'—')}</span><span>${periodoT(x)}</span><span>${s.ses} sessões</span><span>${s.j} jogos (${s.v}V ${s.e}E ${s.d}D)</span></div></div><div class="row">${x.id===L.trabAtual?'<span class="st ok">Atual</span>':'<span class="st wa">Arquivado</span>'}${x.id===TRAB.id?'<span class="muted sm">aberto</span>':`<button class="btn s" data-act="abrirT" data-id="${x.id}">Abrir</button>`}</div></div>`}).join('')}</div></div>`;
+ <div class="sec"><h2>Histórico de trabalhos</h2><div class="list">${lista.map(x=>{const s=statsT(x);return `<div class="li" style="grid-template-columns:44px minmax(0,1fr) auto;cursor:default">${crestH({nome:nomeT(x),logo:x.time&&x.time.logo},'sm')}<div><h3>${esc(nomeT(x))}</h3><div class="meta sm muted"><span>Téc. ${esc(x.treinador&&x.treinador.nome||'—')}</span><span>${periodoT(x)}</span><span>${s.ses} sessões</span><span>${s.j} jogos (${s.v}V ${s.e}E ${s.d}D)</span></div></div><div class="row">${x.id===L.trabAtual?'<span class="st ok">Atual</span>':'<span class="st wa">Arquivado</span>'}${x.id===TRAB.id?'<span class="muted sm">aberto</span>':`<button class="btn s" data-act="abrirT" data-id="${x.id}">Abrir</button>`}${x.id!==L.trabAtual&&x.id!==TRAB.id?`<button class="btn s g d" data-act="delTrab" data-id="${x.id}">Excluir</button>`:''}</div></div>`}).join('')}</div></div>`;
 }
+ACT.delTrab=async id=>{const x=ALL.trabalho.find(t=>t.id===id);if(!x)return;const n=SCOPED.reduce((k,t)=>k+(ALL[t]||[]).filter(r=>r.trab===id).length,0);
+ if(n)return toast(`“${nomeT(x)}” tem ${n} registro(s) (atletas, sessões, jogos…). Só dá para excluir trabalho vazio; abra e apague o conteúdo antes, se for o caso.`);
+ if(!await ask(`Excluir o trabalho “${nomeT(x)}”? Ele está vazio e vai para a Lixeira (Ajustes), de onde pode voltar.`,'Excluir'))return;
+ try{await DB.del('trabalho',id);toast('Trabalho excluído.');go()}catch(e){toast('Erro: '+e.message)}};
 ACT.editTrab=id=>editTrab(id);ACT.novoTrab=()=>editTrab(null,true);
 function editTrab(id,novo){
  const atual=ALL.trabalho.find(t=>t.id===L.trabAtual)||TRAB;
@@ -2788,7 +2817,7 @@ function editTrab(id,novo){
  ${novo?`<p style="margin:0">O trabalho atual, <b>${esc(nomeT(atual))}</b>, será arquivado com tudo o que tem (sessões, jogos, elenco, relatórios). Ajuste abaixo o time e o treinador do novo trabalho.</p>`:''}
  <div><h3 style="margin-bottom:10px">Time</h3><div class="row" style="justify-content:space-between;gap:12px"><div class="teamhd" id="tthd"></div><button type="button" class="btn s" data-esp>Buscar time</button></div>
  <div class="fg" id="tf1" style="margin-top:12px"><label class="f w2">Nome exibido no sistema<input name="nome" value="${esc(o.nome||o.time.nome||'')}"></label><label class="f">Cor principal<input type="color" name="cor" value="#${esc(String(o.time.cor||'14281d').replace('#','').slice(0,6))}"></label><label class="f">Escudo (link da imagem)<input name="logo" value="${esc(o.time.logo||'')}"></label></div></div>
- <div class="blk"><h3>Treinador e período</h3><div class="row" style="gap:14px"><div id="tav">${av({nome:o.treinador.nome,foto:o.treinador.foto},1)}</div><label class="btn s"><input type="file" accept="image/*" hidden id="tup">Foto do treinador</label></div>
+ <div class="blk"><h3>Treinador e período</h3><div class="row" style="gap:14px"><div id="tav">${av({nome:o.treinador.nome,foto:o.treinador.foto},1)}</div><label class="btn s"><input type="file" accept="image/*" hidden id="tup">Foto do treinador</label><button type="button" class="btn s g" data-tadj>Ajustar enquadramento</button></div>
  <div class="fg" style="margin-top:12px"><label class="f w2">Nome do treinador<input name="tec" value="${esc(o.treinador.nome||'')}"></label>${fld('Início','inicio',o.inicio,'date')}${fld('Fim','fim',o.fim,'date','placeholder="em aberto"')}</div></div>
  <div class="blk"><h3><span>Comissão técnica</span><button type="button" class="btn s" data-addc>Adicionar pessoa</button></h3><div id="com" style="display:flex;flex-direction:column;gap:8px"></div>${dl('dlfun',FUNCOES)}</div>
  ${novo?`<div class="blk"><h3>Levar para o novo trabalho</h3><label class="ck"><input type="checkbox" id="kmod" checked>Modelo de jogo (${nSubs(atual)} subprincípios, com descrições)</label><label class="ck"><input type="checkbox" id="ktar" checked>Banco de tarefas (${tarN} tarefas, com fotos e vídeos)</label><label class="ck"><input type="checkbox" id="katl">Elenco (${atlAtivos} atletas ativos) — só se o time continua o mesmo</label></div>`:''}
@@ -2796,14 +2825,16 @@ function editTrab(id,novo){
  <div class="blk"><div class="fg">${txa('Observações','obs',o.obs)}</div></div>`,
  `<div class="row">${!novo&&id!==L.trabAtual?'<button class="btn d" data-del>Excluir trabalho</button>':''}</div><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn p" data-save>${novo?'Arquivar atual e iniciar':'Salvar'}</button></div>`,760);
  const hd=()=>{$('#tthd',m).innerHTML=`${crestH({nome:$('[name=nome]',m).value||o.time.nome,logo:$('[name=logo]',m).value})}<div><h2>${esc($('[name=nome]',m).value||o.time.nome||'Sem nome')}</h2><div class="muted sm">${o.time.espnId?FONTE.nome(o.time.espnId)+' · ID '+esc(String(o.time.espnId).replace(/^af/,''))+(o.time.sub?' · '+esc(o.time.sub):''):'Sem vínculo com a base de jogos (minutagem automática desligada)'}</div></div>`};
- const drawC=()=>{$('#com',m).innerHTML=o.comissao.map((c,i)=>`<div class="fg" data-ci="${i}" style="grid-template-columns:auto minmax(0,2fr) minmax(0,1fr) auto"><label class="cfoto" title="Foto" style="align-self:end;cursor:pointer">${av({nome:c.nome||'?',foto:c.foto},1)}<input type="file" accept="image/*" hidden data-cup="${i}"></label><label class="f">Nome<input data-cf="nome" value="${esc(c.nome)}"></label><label class="f">Função<input data-cf="funcao" list="dlfun" value="${esc(c.funcao)}"></label><div style="align-self:end"><button type="button" class="btn s g d" data-rmc="${i}">Remover</button></div></div>`).join('')||'<span class="muted sm">Ninguém cadastrado.</span>'};
+ const drawC=()=>{$('#com',m).innerHTML=o.comissao.map((c,i)=>`<div class="fg" data-ci="${i}" style="grid-template-columns:auto minmax(0,2fr) minmax(0,1fr) auto"><label class="cfoto" title="Foto" style="align-self:end;cursor:pointer">${av({nome:c.nome||'?',foto:c.foto},1)}<input type="file" accept="image/*" hidden data-cup="${i}"></label><label class="f">Nome<input data-cf="nome" value="${esc(c.nome)}"></label><label class="f">Função<input data-cf="funcao" list="dlfun" value="${esc(c.funcao)}"></label><div style="align-self:end">${c.foto?`<button type="button" class="btn s g" data-cadj="${i}">Ajustar foto</button> `:''}<button type="button" class="btn s g d" data-rmc="${i}">Remover</button></div></div>`).join('')||'<span class="muted sm">Ninguém cadastrado.</span>'};
  hd();drawC();mediaBlock($('#trmd',m),o);
  $('[name=nome]',m).oninput=hd;$('[name=logo]',m).oninput=hd;
- $('#tup',m).onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const smb=await shrink(f,400,.8);o.treinador.foto=await DB.upload(new File([smb],'tec.jpg',{type:'image/jpeg'}));$('#tav',m).innerHTML=av({nome:o.treinador.nome,foto:o.treinador.foto},1)}catch(err){toast(err.message)}};
+ $('#tup',m).onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const smb=await enquadrar(f);if(!smb)return;o.treinador.foto=await DB.upload(new File([smb],'tec.jpg',{type:'image/jpeg'}));$('#tav',m).innerHTML=av({nome:o.treinador.nome,foto:o.treinador.foto},1)}catch(err){toast(err.message)}};
  m.addEventListener('input',e=>{const c=e.target.closest('[data-ci]');if(c&&e.target.dataset.cf)o.comissao[+c.dataset.ci][e.target.dataset.cf]=e.target.value});
- m.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.dataset.cup;if(i==null)return;const f=e.target.files[0];if(!f)return;try{const smb=await shrink(f,400,.8);o.comissao[+i].foto=await DB.upload(new File([smb],'com.jpg',{type:'image/jpeg'}));drawC()}catch(err){toast(err.message)}});
+ $('[data-tadj]',m).onclick=async()=>{if(!o.treinador.foto)return toast('Envie a foto do treinador primeiro.');const b=await enquadrar(o.treinador.foto.url);if(!b)return;try{o.treinador.foto=await DB.upload(b);$('#tav',m).innerHTML=av({nome:o.treinador.nome,foto:o.treinador.foto},1);toast('Foto ajustada. Salve o trabalho.')}catch(err){toast(err.message)}};
+ m.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.dataset.cup;if(i==null)return;const f=e.target.files[0];if(!f)return;e.target.value='';try{const smb=await enquadrar(f);if(!smb)return;o.comissao[+i].foto=await DB.upload(new File([smb],'com.jpg',{type:'image/jpeg'}));drawC()}catch(err){toast(err.message)}});
  m.addEventListener('click',async e=>{const t=e.target;
   if(t.closest('[data-addc]')){o.comissao.push({nome:'',funcao:''});drawC();const ins=$$('[data-cf=nome]',m);ins[ins.length-1].focus();return}
+  const ca=t.closest('[data-cadj]');if(ca){const i=+ca.dataset.cadj;const b=await enquadrar(o.comissao[i].foto.url);if(!b)return;try{o.comissao[i].foto=await DB.upload(b);drawC();toast('Foto ajustada. Salve o trabalho.')}catch(err){toast(err.message)}return}
   const rc=t.closest('[data-rmc]');if(rc){o.comissao.splice(+rc.dataset.rmc,1);drawC();return}
   if(t.closest('[data-esp]')){escolherTime(async tm=>{const antigo=o.time.nome;o.time=Object.assign({},tm);try{const d=/^af/.test(tm.espnId)?null:await ESPN.get(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/${tm.espnId}/schedule`);if(d&&d.team){o.time.cor=d.team.color||'';o.time.cor2=d.team.alternateColor||'';if(!o.time.logo&&d.team.logo)o.time.logo=d.team.logo}}catch(err){}
    const nm=$('[name=nome]',m);if(!nm.value||nm.value===antigo)nm.value=tm.nome;$('[name=logo]',m).value=o.time.logo||'';if(o.time.cor)$('[name=cor]',m).value='#'+String(o.time.cor).replace('#','').slice(0,6);hd()},'Time do trabalho');return}
@@ -3286,7 +3317,7 @@ const MOD_NOME=Object.fromEntries(MODS);
 let LIC=LS.get('dt_lic',null);
 const sigla=t=>{const w=String(t||'DT').split(/\s+/).filter(x=>x.length>2);return (w.length>1?w[0][0]+w[1][0]:String(t||'DT').slice(0,2)).toUpperCase()};
 function MARCA(){const m=(LIC&&LIC.marca)||{};return {produto:m.produto||CONFIG.produto||'Diário de Treino',cliente:m.cliente||CONFIG.nome||'',logo:m.logo||CONFIG.escudo||'',cor:m.cor||CONFIG.cor||''}}
-function modOn(k){if(!LIC||DEMO)return true;const v=(LIC.modulos||{})[k];if(v!=null)return !!v;return !(LIC.beta||[]).includes(k)}
+function modOn(k){if(EH_MAE||!LIC||DEMO)return true;const v=(LIC.modulos||{})[k];if(v!=null)return !!v;return !(LIC.beta||[]).includes(k)}
 async function checarLicenca(){if(DEMO||!CONFIG.licenca||!CONFIG.maeUrl||!CONFIG.maeKey)return {ok:true};
  try{const r=await fetch(CONFIG.maeUrl.replace(/\/$/,'')+'/rest/v1/rpc/licenca_status',{method:'POST',headers:{'Content-Type':'application/json',apikey:CONFIG.maeKey},body:JSON.stringify({p_token:CONFIG.licenca,p_versao:VERSAO})});
   if(!r.ok)throw new Error('http '+r.status);const j=await r.json();LIC=Object.assign({},j,{quando:Date.now()});LS.set('dt_lic',LIC);return j}
@@ -3304,7 +3335,7 @@ const licTok=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toSt
 function vMae(){if(!EH_MAE){main.innerHTML=top('Sistema mãe','Esta tela só existe no site do sistema mãe.');return}
  const xs=(ALL.licenca||[]).map(x=>Object.assign({st:licSt(x)},x));const q=norm(MF.q);const ls=xs.filter(x=>(!MF.st||x.st===MF.st)&&(!q||norm([x.cliente,x.contato,x.email,x.site,x.tipo].join(' ')).includes(q))).sort((a,b)=>(a.cliente||'').localeCompare(b.cliente||''));
  const cnt=k=>xs.filter(x=>x.st===k).length;const beta=L.maeBeta||[];
- main.innerHTML=`${top('Sistema mãe','Clientes que usam o sistema: liberar, bloquear, dar dias de teste, escolher módulos e a marca de cada um. As versões aprovadas chegam a todos pelo ramo “estavel”.',`<a class="btn" href="?demo=1" target="_blank" rel="noopener">Ver exemplos de tudo</a><button class="btn p" data-act="maeNovo">Novo cliente</button>`)}
+ main.innerHTML=`${top('Sistema mãe','Clientes que usam o sistema: liberar, bloquear, dar dias de teste, escolher módulos e a marca de cada um. As versões aprovadas chegam a todos pelo ramo “estavel”.',`<a class="btn" href="?demo=1" target="_blank" rel="noopener">Ver exemplos de tudo</a>${ONLINE?(temExemplo()?'<button class="btn d" data-act="maeExDel">Apagar dados de exemplo</button>':'<button class="btn" data-act="maeEx">Criar dados de exemplo aqui</button>'):''}<button class="btn p" data-act="maeNovo">Novo cliente</button>`)}
  ${ONLINE?'':`<div class="ban"><span>Modo local: os clientes ficam só neste navegador. Para os sites dos clientes consultarem a licença, o sistema mãe precisa do Supabase dele (Ajustes › Conexão) e do schema.sql rodado.</span></div>`}
  ${ONLINE?'<div class="panel pad" id="vlib" style="margin-bottom:18px"><p class="muted sm" style="margin:0">Carregando versões…</p></div>':''}<div class="mkp">${[['','Todos',xs.length],['ativo','Ativos',cnt('ativo')],['teste','Em teste',cnt('teste')],['expirado','Teste vencido',cnt('expirado')],['bloqueado','Bloqueados',cnt('bloqueado')]].map(([k,t,n])=>`<button class="mk ${MF.st===k?'on':''} ${k}" data-mst="${k}"><b>${n}</b><span>${t}</span></button>`).join('')}</div>
  <div class="filters"><input id="mq" placeholder="Buscar cliente, contato, site" value="${esc(MF.q)}" style="flex:1"></div>
@@ -3316,6 +3347,16 @@ function vMae(){if(!EH_MAE){main.innerHTML=top('Sistema mãe','Esta tela só exi
  $$('[data-mst]').forEach(b=>b.onclick=()=>{MF.st=b.dataset.mst;keepScroll(vMae)});$('#mq').oninput=e=>{MF.q=e.target.value;const p=e.target.selectionStart;vMae();const n=$('#mq');n.focus();n.setSelectionRange(p,p)};
  $$('[data-mbeta]').forEach(c=>c.onchange=async()=>{const b=new Set(L.maeBeta||[]);c.checked?b.add(c.dataset.mbeta):b.delete(c.dataset.mbeta);try{await salvarL(Object.assign({},L,{maeBeta:[...b]}));keepScroll(vMae)}catch(e){toast('Erro: '+e.message)}})}
 const licGet=id=>(ALL.licenca||[]).find(x=>x.id===id);
+/* Dados fictícios de todos os setores no próprio sistema mãe (online), num trabalho separado e marcados para apagar depois */
+const temExemplo=()=>Object.keys(ALL).some(t=>(ALL[t]||[]).some(o=>o&&o.exemplo));
+ACT.maeEx=async()=>{if(!await ask('Criar um trabalho de EXEMPLO com dados fictícios de todos os setores (elenco, sessões, jogos, minutagem, DM, bem-estar, PSE, GPS, periodização, tarefas)? Seus dados atuais não são tocados e o exemplo pode ser apagado depois com um botão.','Criar exemplo'))return;
+ toast('Criando dados de exemplo…');const rows=seedExtra(seed()).filter(r=>!['config','licenca','lixeira','liberacao'].includes(r.tipo));
+ for(const r of rows){r.dados.exemplo=true;if(r.tipo==='trabalho'){r.dados.nome=(r.dados.nome||(r.dados.time&&r.dados.time.nome)||'Time')+' · EXEMPLO'}}
+ try{await DB.saveMany(rows);const cur=rows.filter(r=>r.tipo==='trabalho').map(r=>r.dados).find(t=>t.status!=='encerrado')||rows.find(r=>r.tipo==='trabalho').dados;
+  toast(`Exemplo criado: ${rows.length} registros.`);setTimeout(()=>location.reload(),900);LS.set('dt_trab_view',cur.id)}catch(e){toast('Erro: '+e.message)}};
+ACT.maeExDel=async()=>{const ids=[];for(const t of Object.keys(ALL))for(const o of ALL[t]||[])if(o&&o.exemplo)ids.push(o.id);
+ if(!await ask(`Apagar os ${ids.length} registros de exemplo? Só o que foi criado como exemplo é apagado; seus dados reais ficam.`,'Apagar exemplo'))return;
+ try{for(let i=0;i<ids.length;i+=200){const {error}=await sb.from('registros').delete().in('id',ids.slice(i,i+200));if(error)throw error}LS.set('dt_trab_view','');toast('Exemplo apagado.');setTimeout(()=>location.reload(),700)}catch(e){toast('Erro: '+e.message)}};
 async function licSalvar(x,msg){const o=clone(x);delete o.st;try{await DB.save('licenca',o);toast(msg||'Salvo.');keepScroll(vMae)}catch(e){toast('Erro: '+(e.message||e))}}
 ACT.maeBloq=async id=>{const x=licGet(id);const m=prompt(`Bloquear ${x.cliente}? Mensagem que aparece para eles (opcional):`,x.msg||'');if(m==null)return;licSalvar(Object.assign(x,{status:'bloqueado',msg:m}),'Bloqueado. O site deles trava no próximo acesso.')};
 ACT.maeLib=id=>{const x=licGet(id);licSalvar(Object.assign(x,{status:x.teste_ate&&x.teste_ate>=hoje()?'teste':'ativo'}),'Liberado.')};
@@ -3402,14 +3443,14 @@ function loginView(err,msg){const C=CONFIG,M=MARCA();document.body.insertAdjacen
 /* Ajustes › Minha conta e Usuários (online) */
 function contaHTML(){if(!ONLINE)return '';const adm=(L.admins||[]).map(x=>x.toLowerCase());const souAdm=adm.includes((USER_EMAIL||'').toLowerCase());
  return `<div class="panel pad" id="conta"><h2>Minha conta</h2><p class="sm">Conectado como <b>${esc(USER_EMAIL||'')}</b>${souAdm?' · administrador':''}</p>
- <div class="fg" style="grid-template-columns:1fr 1fr"><label class="f">Senha atual<input type="password" id="cs0" autocomplete="current-password"></label><span></span><label class="f">Senha nova<input type="password" id="cs1" autocomplete="new-password" placeholder="mínimo 8 caracteres"></label><label class="f">Repita a senha nova<input type="password" id="cs2" autocomplete="new-password"></label></div>
- <div class="row" style="margin-top:10px"><button class="btn p" data-act="trocarSenha">Trocar minha senha</button><button class="btn" data-act="sair">Sair</button></div></div>
- <div class="panel pad" id="usrs"><h2>Usuários</h2>${souAdm?`<p class="muted sm">Quem pode entrar no sistema. ${CLIENTE?'Para incluir alguém, fale com o suporte.':'Para incluir alguém: Supabase › Authentication › Users › Add user.'} Aqui você define uma senha nova para quem esqueceu (sem depender de e-mail).</p><div id="ulist" class="muted sm">Carregando…</div>`
-  :adm.length?`<p class="muted sm">Só administradores (${adm.map(esc).join(', ')}) gerenciam usuários e redefinem senhas.</p>`:CLIENTE?'<p class="muted sm">Fale com o suporte para definir o administrador.</p>':`<p class="sm">Ainda não há administrador. O primeiro a assumir passa a poder redefinir senhas da comissão.</p><button class="btn" data-act="virarAdm">Tornar-me administrador</button>`}</div>`}
+ <div class="row" style="margin-top:10px"><button class="btn" data-act="abrirSenha">Trocar minha senha</button><button class="btn" data-act="sair">Sair</button></div></div>
+ ${CLIENTE&&!souAdm?'':`<div class="panel pad" id="usrs"><h2>Usuários</h2>${souAdm?`<p class="muted sm">Quem pode entrar no sistema. ${CLIENTE?'Para incluir alguém, fale com o suporte.':'Para incluir alguém: Supabase › Authentication › Users › Add user.'} Aqui você define uma senha nova para quem esqueceu (sem depender de e-mail).</p><div id="ulist" class="muted sm">Carregando…</div>`
+  :adm.length?`<p class="muted sm">Só administradores (${adm.map(esc).join(', ')}) gerenciam usuários e redefinem senhas.</p>`:CLIENTE?'<p class="muted sm">Fale com o suporte para definir o administrador.</p>':`<p class="sm">Ainda não há administrador. O primeiro a assumir passa a poder redefinir senhas da comissão.</p><button class="btn" data-act="virarAdm">Tornar-me administrador</button>`}</div>`}`}
 async function carregarUsuarios(){const box=$('#ulist');if(!box)return;const {data,error}=await sb.rpc('usuarios_listar');if(error){box.innerHTML=`<span style="color:var(--bad)">Não consegui listar (${esc(error.message)}). Rode o schema.sql mais recente no Supabase.</span>`;return}
  const adm=(L.admins||[]).map(x=>x.toLowerCase());box.innerHTML=`<div class="scroll"><table><thead><tr><th>E-mail</th><th>Último acesso</th><th></th></tr></thead><tbody>${data.map(u=>`<tr><td><b>${esc(u.email)}</b>${u.fixo?' <span class="bdg t">SUPORTE</span>':adm.includes(String(u.email).toLowerCase())?' <span class="bdg t">ADM</span>':''}</td><td class="sm">${u.ultimo?new Date(u.ultimo).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'nunca'}${u.bloqueado?' <span class="bdg" style="background:var(--bad);color:#fff">BLOQUEADO</span>':''}</td><td class="r" style="white-space:nowrap">${u.fixo?'<span class="muted sm">Suporte do sistema · fixo</span>':`<button class="btn s" data-act="senhaDe" data-id="${esc(u.email)}">Definir senha</button> <button class="btn s ${u.bloqueado?'p':'d'}" data-act="usrBloq" data-id="${esc(u.email)}" data-b="${u.bloqueado?0:1}">${u.bloqueado?'Liberar':'Bloquear'}</button> <button class="btn s d" data-act="usrDel" data-id="${esc(u.email)}">Excluir</button>${adm.includes(String(u.email).toLowerCase())?'':` <button class="btn s g" data-act="admDe" data-id="${esc(u.email)}">Tornar adm</button>`}`}</td></tr>`).join('')}</tbody></table></div>`}
+ACT.abrirSenha=()=>{modal('Trocar minha senha',`<div class="fg" style="grid-template-columns:1fr"><label class="f">Senha atual<input type="password" id="cs0" autocomplete="current-password"></label><label class="f">Senha nova<input type="password" id="cs1" autocomplete="new-password" placeholder="mínimo 8 caracteres"></label><label class="f">Repita a senha nova<input type="password" id="cs2" autocomplete="new-password"></label></div>`,`<div class="row"><button class="btn" data-close>Cancelar</button><button class="btn p" data-act="trocarSenha">Trocar senha</button></div>`,420);setTimeout(()=>$('#cs0')&&$('#cs0').focus(),50)};
 ACT.trocarSenha=async()=>{const a=$('#cs0').value,n1=$('#cs1').value,n2=$('#cs2').value;if(!a)return toast('Digite a senha atual.');if(n1.length<8)return toast('A senha nova precisa de pelo menos 8 caracteres.');if(n1!==n2)return toast('As duas senhas novas não são iguais.');
- const {error:e1}=await sb.auth.signInWithPassword({email:USER_EMAIL,password:a});if(e1)return toast('Senha atual incorreta.');const {error}=await sb.auth.updateUser({password:n1});if(error)return toast('Erro: '+error.message);['#cs0','#cs1','#cs2'].forEach(s=>$(s).value='');toast('Senha trocada.')};
+ const {error:e1}=await sb.auth.signInWithPassword({email:USER_EMAIL,password:a});if(e1)return toast('Senha atual incorreta.');const {error}=await sb.auth.updateUser({password:n1});if(error)return toast('Erro: '+error.message);closeModal();toast('Senha trocada.')};
 ACT.senhaDe=async email=>{const s=prompt(`Senha nova para ${email} (mínimo 8 caracteres). Passe para a pessoa e peça que troque em Ajustes › Minha conta.`);if(s==null)return;if(s.length<8)return toast('Mínimo de 8 caracteres.');const {error}=await sb.rpc('usuario_definir_senha',{p_email:email,p_senha:s});toast(error?'Erro: '+error.message:`Senha de ${email} definida.`)};
 ACT.virarAdm=async()=>{try{await salvarL(Object.assign({},L,{admins:[USER_EMAIL]}));toast('Agora você é administrador.');go()}catch(e){toast('Erro: '+e.message)}};
 ACT.admDe=async email=>{if(!confirm(`Tornar ${email} administrador?`))return;try{await salvarL(Object.assign({},L,{admins:[...new Set((L.admins||[]).concat([email]))]}));go()}catch(e){toast('Erro: '+e.message)}};
