@@ -22,7 +22,7 @@ jobs:
           done
           mkdir -p supabase/functions/dados
           curl -fsSL "$BASE/supabase/functions/dados/index.ts" -o supabase/functions/dados/index.ts
-          test -f config.js || curl -fsSL "$BASE/config.js" -o config.js
+          test -f config.js || curl -fsSL "$BASE/config.exemplo.js" -o config.js
       - name: Salvar se mudou
         run: |
           git config user.name "atualizacao-automatica"
