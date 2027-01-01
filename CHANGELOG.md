@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 5.3 — 31/12/2026
+- Estudo epidemiológico: mapa do corpo trazido do projeto Minutagem (desenho ou imagem anatômica frente e costas, medida por entradas ou dias perdidos, clique na região filtra o gráfico e lista as lesões) e gráfico "O que mais acontece" por gravidade (Fuller et al., 2006).
+- Ajustes › Departamento médico: escolher a imagem do corpo (detecta frente e costas sozinho).
+- Linha do tempo das lesões: meses no topo (o cabeçalho estava preso na coluna dos nomes), faixas alternadas por mês e marca de hoje.
+- Mapa de disponibilidade: o período inteiro numa tela só, sem rolar para o lado.
+
 ## 5.2 — 31/12/2026
 - Assistências: quando a súmula não traz, o jogo herda a assistência da ESPN (mesmo autor e minuto); a sincronização completa as assistências que faltam em jogos com súmula.
 - Súmula salva no jogo: texto sempre; PDF no Supabase (online) ou neste navegador (modo local). Botão "Ver súmula" na ficha do jogo.
