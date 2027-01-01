@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 5.14
+- Início: cartões de atenção novos (foto, selo Alerta/Atenção, uma linha por fonte com ícone e o valor em destaque); quem só está com carga abaixo da faixa vai para uma faixa compacta.
+- Sessões: cada semana numa linha só, segunda a domingo, com o jogo no dia e "folga" nos dias vazios.
+- Cartões: histórico mostra o adversário e, passando o mouse, o jogo (placar, data, competição, minuto); clique abre o jogo.
+- Bem-estar: cartões do mesmo tamanho, ícones discretos para sono, estresse, cansaço e dor; clicar no atleta abre uma janela com o gráfico e os últimos dias (a tela não pula mais).
+- GPS: cartões numa linha, tabela mais limpa, dia escolhido num calendário (também no bem-estar e na PSE), e "Colunas do seu GPS" em Métricas para dizer qual coluna de cada fornecedor é qual métrica.
+- Questionário por link: prévia de como o atleta vê (bem-estar e PSE), funciona também na demonstração.
+- Ficha do atleta: seção Monitoramento com bem-estar, PSE/carga e GPS do período.
+- DM: imagem do corpo embutida no sistema (vem de fábrica); gráfico da região com tamanho certo e lista mais legível.
+- Exemplos: temporada de 26 semanas (amistosos, Estadual, Série B e Copa do Brasil no meio da semana), escudos, 20 lesões variadas, cartões em vários jogos.
+
 ## 5.13
 - Sistema mãe sempre com todos os módulos. Causa: os sites dos clientes ficam no mesmo endereço (brunoputi.github.io) e o sistema mãe lia a licença guardada pelo site do cliente. Agora cada cliente guarda suas preferências com prefixo próprio, e a Conexão manual só vale em site sem config.js.
 - Fotos: ao enviar foto de atleta, treinador ou comissão abre "Enquadrar foto" (arrastar + zoom, círculo de guia); botão "Ajustar" para fotos já enviadas. Fotos da ESPN aproximadas no rosto.
