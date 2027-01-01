@@ -181,6 +181,22 @@ end $$;
 revoke execute on function public.usuario_bloquear(text, boolean) from anon, public;
 grant execute on function public.usuario_bloquear(text, boolean) to authenticated;
 
+-- 6d) Excluir usuário (Ajustes › Usuários). Só administrador; não exclui a si mesmo nem o suporte.
+--     Apaga só o acesso: tudo o que a pessoa lançou (treinos, jogos, registros) continua.
+create or replace function public.usuario_excluir(p_email text) returns void
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.eh_admin() then raise exception 'sem permissão'; end if;
+  if lower(p_email) = lower(coalesce(auth.jwt()->>'email','')) then raise exception 'você não pode excluir a si mesmo'; end if;
+  if public.eh_fixo(p_email) then raise exception 'o suporte do sistema não pode ser excluído'; end if;
+  delete from auth.users where lower(email) = lower(p_email);
+  if not found then raise exception 'usuário não encontrado'; end if;
+  update public.registros set dados = jsonb_set(dados, '{admins}', coalesce((select jsonb_agg(v) from jsonb_array_elements_text(dados->'admins') v where lower(v) <> lower(p_email)), '[]'::jsonb))
+   where tipo = 'config' and jsonb_typeof(dados->'admins') = 'array';
+end $$;
+revoke execute on function public.usuario_excluir(text) from anon, public;
+grant execute on function public.usuario_excluir(text) to authenticated;
+
 -- 6c) Sistema mãe: só tem efeito no Supabase do sistema mãe (onde ficam os registros tipo 'licenca').
 --     O site de cada cliente pergunta aqui se está liberado, quais módulos e qual marca usar.
 create or replace function public.licenca_status(p_token text, p_versao text default '') returns jsonb
@@ -202,7 +218,7 @@ end $$;
 grant execute on function public.licenca_status(text, text) to anon, authenticated;
 
 -- 7) Versão deste arquivo (o sistema avisa em Ajustes quando o banco está desatualizado)
-create or replace function public.versao_schema() returns int language sql immutable set search_path = public as $$ select 5 $$;
+create or replace function public.versao_schema() returns int language sql immutable set search_path = public as $$ select 6 $$;
 grant execute on function public.versao_schema() to anon, authenticated;
 
 -- 8) Consulta útil: espaço usado

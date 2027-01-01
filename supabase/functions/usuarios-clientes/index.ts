@@ -81,6 +81,15 @@ Deno.serve(async (req) => {
         const { error } = await cli.auth.admin.updateUserById(x.id, { password: b.senha });
         if (error) throw error; return resp({ ok: true });
       }
+      case "excluir": {
+        if (email === u.user.email.toLowerCase()) return resp({ erro: "Você não pode excluir o próprio acesso de suporte." }, 400);
+        const x = await achar(email); if (!x) return resp({ erro: "Usuário não encontrado." }, 404);
+        const { error } = await cli.auth.admin.deleteUser(x.id);
+        if (error) throw error;
+        const c = await adminsCli();
+        if (c && Array.isArray(c.dados?.admins)) await cli.from("registros").update({ dados: { ...c.dados, admins: (c.dados.admins as string[]).filter((y) => y.toLowerCase() !== email) } }).eq("id", c.id);
+        return resp({ ok: true });
+      }
       case "adm": {
         const c = await adminsCli();
         if (!c) return resp({ erro: "O sistema do cliente ainda não foi aberto nenhuma vez (sem configuração)." }, 400);

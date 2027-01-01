@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 5.11
+- Excluir usuário: em Ajustes › Usuários (administrador do cliente) e no Sistema mãe › Usuários. Apaga só o acesso; tudo o que a pessoa lançou continua. Ninguém exclui a si mesmo nem o suporte (schema 6).
+
 ## 5.10
 - Ajustes do cliente mostram só o que ele ajusta: sem Conexão (URL e chave), sem painéis de módulos desligados na licença, importação de backup só para administrador, sem instruções de Supabase.
 - Suporte fixo (schema 5): o e-mail do suporte é sempre administrador; ninguém do cliente consegue tirá-lo, bloqueá-lo ou trocar a senha dele, e a configuração não pode ser apagada. Aparece como "SUPORTE · fixo" na lista de usuários.
