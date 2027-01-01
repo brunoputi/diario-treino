@@ -17,6 +17,10 @@ alter table public.registros drop constraint if exists registros_tipo_check;
 
 -- 2) Segurança: só usuários logados leem e escrevem
 alter table public.registros enable row level security;
+-- projetos novos do Supabase não dão mais permissão automática nas tabelas: libera só para quem está logado
+grant select, insert, update, delete on table public.registros to authenticated;
+grant select, insert, update, delete on table public.registros to service_role;
+revoke all on table public.registros from anon;
 
 drop policy if exists "logados leem"    on public.registros;
 drop policy if exists "logados inserem" on public.registros;
