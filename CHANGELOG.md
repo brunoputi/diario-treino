@@ -12,7 +12,7 @@
 - Relatórios: marcar campos não volta mais a tela para o topo.
 - Sistema mãe: painel de clientes (teste, bloqueio, módulos, marca de cada um, config.js pronto), módulos em evolução, tela de acesso suspenso, exemplos de tudo em ?demo=1.
 - Ajustes › Usuários: bloquear e liberar quem entra.
-- Grupos e siglas (Ajustes): RTP, DM, goleiros ou grupos manuais; filtram o GPS, aparecem na presença da sessão e podem ficar fora da média do elenco.
+- Grupos e siglas (Ajustes): RTP, DM, goleiros ou grupos manuais; filtram o GPS, aparecem na presença da sessão e podem ficar fora da média do elenco. Quem está no DM, na transição ou no RTP sai do G1–G4 (Início, presença e GPS) e aparece na linha da própria sigla.
 - Relatórios: a coluna de opções não volta mais para o topo ao marcar um campo.
 - Bem-estar: cores e situação seguem Ajustes › Performance, inclusive a nota de sono, estresse e cansaço (atenção e alerta).
 - Biblioteca do Supabase atualizada (aceita a chave nova sb_publishable_…); manter-ativo envia só a chave.
