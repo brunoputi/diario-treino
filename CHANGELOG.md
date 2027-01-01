@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 5.4 — 01/01/2027
+- Performance (menu Equipe): bem-estar, PSE e carga interna, GPS, importação de relatórios e questionário por link.
+- Importar relatórios: lê o PDF de bem-estar pré-treino e o relatório diário de GPS do clube (vários de uma vez), pega o dia e salva em cada atleta; nomes não reconhecidos são associados uma vez e o sistema lembra.
+- Bem-estar: situação do dia com alertas pela média do próprio atleta (28 dias) e pela dor; gráficos do elenco e do atleta.
+- PSE (CR-10 de Foster): carga interna = PSE × minutos do atleta; acumulado semanal, aguda:crônica e monotonia; lançamento à mão.
+- GPS: tabela do dia com média, acumulado semanal de distância total e aguda:crônica de distância total, intensa e sprint.
+- Questionário por link (com Supabase): o atleta escolhe o nome e responde bem-estar ou PSE no celular; a resposta cai no dia e no atleta. schema.sql ganhou as funções do link e libera todos os tipos de registro.
+- Mapa do corpo: desenho anatômico frente e costas (licença MIT) para todos, maior, sem botão de vista; clique lista os atletas lesionados da região.
+- Ajustes: Departamento médico em largura total; grupos alinhados.
+
 ## 5.3 — 31/12/2026
 - Estudo epidemiológico: mapa do corpo trazido do projeto Minutagem (desenho ou imagem anatômica frente e costas, medida por entradas ou dias perdidos, clique na região filtra o gráfico e lista as lesões) e gráfico "O que mais acontece" por gravidade (Fuller et al., 2006).
 - Ajustes › Departamento médico: escolher a imagem do corpo (detecta frente e costas sozinho).
