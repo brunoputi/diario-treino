@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 5.6 — 01/01/2027
+- Jogos › Cartões e suspensões: por competição, amarelos no ciclo (zerados nas datas de Ajustes), total, vermelhos, situação para o próximo jogo (suspenso com motivo e jogos restantes, pendurado, liberado) e histórico.
+- Suspensão por julgamento (STJD/TJD): pena total em jogos a partir da data do julgamento, descontando sozinho o jogo automático do vermelho; vale para uma competição ou todas; editar e excluir.
+- Correção: vermelho direto depois de um amarelo no mesmo jogo agora conta o amarelo no acúmulo (o 2º amarelo continua sem contar).
+
 ## 5.5 — 01/01/2027
 - Mapa do corpo: imagem anatômica frente e costas (corpo.jpg) como padrão para todos que abrirem o sistema; ainda dá para trocar em Ajustes.
 - Questionário por link igual ao do clube: sono, estresse e cansaço de 1 a 7 (com a descrição do sono), dor de 0 a 7 e local da dor por região com lado direito, esquerdo ou ambos.

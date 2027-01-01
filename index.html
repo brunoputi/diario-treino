@@ -290,6 +290,8 @@ body.qmode{background:#f3f4f2;margin:0}.qwrap{min-height:100vh;display:flex;just
 .qdesc{text-align:center;color:#6b737c;margin:4px 0}.qenv{width:100%;margin-top:16px;border:0;border-radius:12px;background:#1c1f23;color:#fff;font:700 17px system-ui;padding:14px;cursor:pointer}.qtroca{border:0;background:none;color:#6b737c;text-decoration:underline;padding:0;margin:-6px 0 8px;cursor:pointer;font:inherit;font-size:13px}
 .qesc button.qb{border:0;color:#fff;font-weight:700;background:var(--qc);opacity:.55;border-radius:50%;aspect-ratio:1;padding:0;text-shadow:0 1px 2px rgba(0,0,0,.3)}.qesc button.qb.on{opacity:1;outline:3px solid #1c1f23;outline-offset:2px}
 .qreg2{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #eceef0;font-size:14px}.qreg2 div{display:flex;gap:4px}.qreg2 button{border:1px solid #d5d9de;background:#fff;border-radius:8px;padding:6px 8px;font:inherit;font-size:12.5px;cursor:pointer;color:#1c1f23}.qreg2 button.on{background:#1c1f23;color:#fff;border-color:#1c1f23}
+.disc2{margin:10px 0 18px}.ycnt{display:inline-flex;gap:2px;vertical-align:middle}.ycnt i{width:8px;height:12px;border-radius:2px;background:var(--line)}.ycnt i.on{background:#f2c200}
+.dch{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin:1px 0;font-size:11.5px;background:var(--card);color:var(--ink);white-space:nowrap}.dju{cursor:pointer;font:inherit;font-size:11.5px}
 </style>
 </head>
 <body>
@@ -631,10 +633,10 @@ const DEF={
 const CAT_COR=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#7d8791','#3f8f8f'];
 const catCor=c=>{const i=L.categorias.indexOf(c);return CAT_COR[(i<0?L.categorias.length:i)%CAT_COR.length]};
 const MD=['','MD-6','MD-5','MD-4','MD-3','MD-2','MD-1','MD','MD+1','MD+2','MD+3'];
-const VERSAO='5.5';
-const SCOPED=['atleta','tarefa','sessao','jogo','ciclo','lesao','bemestar','pse','gps'];
-const ALL={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[],bemestar:[],pse:[],gps:[]};
-const S={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[],bemestar:[],pse:[],gps:[]};
+const VERSAO='5.6';
+const SCOPED=['atleta','tarefa','sessao','jogo','ciclo','lesao','bemestar','pse','gps','susp'];
+const ALL={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[],bemestar:[],pse:[],gps:[],susp:[]};
+const S={atleta:[],tarefa:[],sessao:[],jogo:[],ciclo:[],lesao:[],trabalho:[],bemestar:[],pse:[],gps:[],susp:[]};
 let L=clone(DEF),TRAB=null;
 function refilter(){S.trabalho=ALL.trabalho;const tid=TRAB&&TRAB.id;for(const k of SCOPED)S[k]=ALL[k].filter(o=>o.trab===tid)}
 function escolherTrab(){const v=LS.get('dt_trab_view','');TRAB=ALL.trabalho.find(t=>t.id===v)||ALL.trabalho.find(t=>t.id===L.trabAtual)||ALL.trabalho.find(t=>t.status!=='encerrado')||ALL.trabalho[0]||null;refilter()}
@@ -1305,9 +1307,10 @@ function vJogos(){ligaOrd(S.jogo,'competicao');if(!FJ.de){FJ.de=TRAB.inicio||hoj
  <div class="filters noprint"><label class="f">Período${perSel('jper',FJ.de,FJ.ate)}</label><label class="f">De<input type="date" id="jde" value="${FJ.de}"></label><label class="f">Até<input type="date" id="jate" value="${FJ.ate}"></label><label class="f">Competição<select id="jcmp"><option value="">Todas</option>${comps.map(c=>`<option ${c===FJ.comp?'selected':''}>${esc(c)}</option>`).join('')}</select></label></div>
  <div class="kpis rkp">${[[pas.filter(res).length,'jogos no período'],[vedH(pas),'vitórias · empates · derrotas'],[`${gp}–${gc}`,`gols pró e contra · saldo ${gp-gc>0?'+':''}${gp-gc}`],[aprov+'%','aproveitamento'],[pas.filter(j=>res(j)&&num(j.gc)===0).length,'jogos sem sofrer gol']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
  <p class="muted sm" id="jsync" style="margin-top:4px">${espn?'A sincronização traz todas as competições do time: calendário, escudos, placares e minutagem (com acréscimos). Jogos lançados à mão não são alterados.':''}</p>
+ ${discSecao()}
  ${fut.length?`<h2 style="margin:6px 0 10px">Próximos · ${fut.length}</h2><div class="list">${fut.map(jrow).join('')}</div>`:''}
  <h2 style="margin:22px 0 10px">Realizados · ${pas.length}</h2>${pas.length?`<div class="list">${pas.map(jrow).join('')}</div>`:'<div class="empty">Nenhum jogo realizado ainda.</div>'}`;
- perBind('jper',(a,b)=>{if(!a)return;FJ.de=a;FJ.ate=b;vJogos()});const fj=()=>{const a=$('#jde').value,b=$('#jate').value;if(a&&b&&b>=a){FJ.de=a;FJ.ate=b;vJogos()}};$('#jde').onchange=fj;$('#jate').onchange=fj;$('#jcmp').onchange=e=>{FJ.comp=e.target.value;vJogos()};
+ perBind('jper',(a,b)=>{if(!a)return;FJ.de=a;FJ.ate=b;vJogos()});const fj=()=>{const a=$('#jde').value,b=$('#jate').value;if(a&&b&&b>=a){FJ.de=a;FJ.ate=b;vJogos()}};$('#jde').onchange=fj;$('#jate').onchange=fj;$('#jcmp').onchange=e=>{FJ.comp=e.target.value;vJogos()};const dcs=$('#dcomp');if(dcs)dcs.onchange=e=>{LS.set('dt_dcomp',e.target.value);vJogos()};
 }
 ACT.syncJogos=async()=>{const t=TRAB.time;if(!t||!t.espnId)return toast('Vincule o time em Trabalhos (Editar dados › Buscar time).');
  const st=$('#jsync');const msg=x=>{if(st)st.textContent=x};const de=TRAB.inicio||`${hoje().slice(0,4)}-01-01`;
@@ -1490,15 +1493,50 @@ function perBind(id,cb){const el=$('#'+id);if(!el)return;el.onchange=()=>{const 
 const regraComp=c=>((L.discRegras||{})[c]||{});
 const nSusp=c=>Math.max(2,num(regraComp(c).n)||num(L.amarelosSusp)||3);
 /* situação na competição depois dos jogos da lista: amarelos acumulados (zerados nas datas marcadas em Ajustes) e jogos de suspensão a cumprir */
-function discip(aid,comp,jogos){let y=0,pend=0,motivo='',last='';const zs=(regraComp(comp).zerar||[]).slice().sort();
- for(const g of jogos){if(zs.some(z=>z>last&&z<=g.data))y=0;last=g.data;if(pend>0){pend--;if(!pend)motivo='';continue}
+/* suspensões por julgamento (STJD/TJD): jogos a cumprir a partir da data do julgamento */
+const julgDe=(aid,comp)=>S.susp.filter(x=>x.atleta===aid&&(x.competicao===comp||x.competicao==='*')).sort((a,b)=>a.data.localeCompare(b.data));
+function discip(aid,comp,jogos,ateData){let y=0,pend=0,motivo='',last='',tot=0;const zs=(regraComp(comp).zerar||[]).slice().sort();const J=julgDe(aid,comp),usados=new Set();
+ const julg=d=>{for(const x of J)if(!usados.has(x.id)&&x.data<=d){usados.add(x.id);const n=Math.max(0,num(x.jogos));if(n){pend+=n;tot=pend;motivo=`julgamento${x.motivo?': '+x.motivo:''}`}}};
+ for(const g of jogos){julg(g.data);if(zs.some(z=>z>last&&z<=g.data))y=0;last=g.data;if(pend>0){pend--;if(!pend){motivo='';tot=0}continue}
   const cs=(g.cartoes||[]).filter(c=>c.a===aid);if(!cs.length)continue;const v=cs.find(c=>c.tipo==='V');
-  if(v){pend=Math.max(1,num(v.jogosSusp)||1);motivo=(v.dupla?'expulso (2º amarelo)':'cartão vermelho')+(pend>1?` · ${pend} jogos`:'')}
-  else{y+=cs.filter(c=>c.tipo==='A').length;if(y>=nSusp(comp)){pend=1;y=0;motivo=`${nSusp(comp)}º amarelo`}}}
- return {y,susp:pend>0,pend,motivo}}
+  /* vermelho por 2º amarelo: os amarelos do jogo não acumulam; vermelho direto: um amarelo anterior no jogo ainda conta */
+  if(v&&!v.dupla)y+=cs.filter(c=>c.tipo==='A').length;else if(!v)y+=cs.filter(c=>c.tipo==='A').length;
+  if(v){pend=Math.max(1,num(v.jogosSusp)||1);tot=pend;motivo=(v.dupla?'expulso (2º amarelo)':'cartão vermelho')+(pend>1?` · ${pend} jogos`:'')}
+  if(y>=nSusp(comp)){y=0;if(!v){pend=1;tot=1;motivo=`${nSusp(comp)}º amarelo`}else{pend+=1;tot=pend;motivo+=` + ${nSusp(comp)}º amarelo`}}}
+ if(ateData)julg(ateData);
+ return {y,susp:pend>0,pend,tot,motivo}}
 const jogosComp=(comp,ate,incl)=>{const js=S.jogo.filter(j=>j.competicao===comp&&j.data<=ate&&(!incl||j.id!==incl.id)&&(res(j)||(j.cartoes||[]).length));if(incl)js.push(incl);return js.sort((a,b)=>a.data.localeCompare(b.data)||(a.hora||'').localeCompare(b.hora||''))};
 /* situação para um jogo: olha os jogos anteriores da mesma competição */
-function discipPara(aid,jogo){const js=S.jogo.filter(j=>j.competicao===jogo.competicao&&j.id!==jogo.id&&(j.data<jogo.data||(j.data===jogo.data&&(j.hora||'')<(jogo.hora||'')))&&(res(j)||(j.cartoes||[]).length)).sort((a,b)=>a.data.localeCompare(b.data));return discip(aid,jogo.competicao,js)}
+function discipPara(aid,jogo){const js=S.jogo.filter(j=>j.competicao===jogo.competicao&&j.id!==jogo.id&&(j.data<jogo.data||(j.data===jogo.data&&(j.hora||'')<(jogo.hora||'')))&&(res(j)||(j.cartoes||[]).length)).sort((a,b)=>a.data.localeCompare(b.data));return discip(aid,jogo.competicao,js,jogo.data)}
+function discSecao(){const comps=[...new Set(S.jogo.filter(j=>(j.cartoes||[]).length||!res(j)).map(j=>j.competicao).concat(S.susp.map(x=>x.competicao)).filter(c=>c&&c!=='*'))];if(!comps.length)return '';
+ const pj0=proxJogo(hoje());let comp=LS.get('dt_dcomp','');if(!comps.includes(comp))comp=pj0&&comps.includes(pj0.competicao)?pj0.competicao:comps[0];const pj=proxJogo(hoje(),comp);
+ const js=S.jogo.filter(j=>j.competicao===comp&&(res(j)||(j.cartoes||[]).length)&&j.data<=hoje()).sort((a,b)=>a.data.localeCompare(b.data));
+ const quem=[...new Set(js.flatMap(j=>(j.cartoes||[]).map(c=>c.a)).concat(S.susp.filter(x=>x.competicao===comp||x.competicao==='*').map(x=>x.atleta)))].filter(a=>atl(a));
+ const lin=quem.map(aid=>{const d=pj?discipPara(aid,pj):discip(aid,comp,js,hoje());const cs=js.flatMap(j=>(j.cartoes||[]).filter(c=>c.a===aid).map(c=>Object.assign({},c,{j})));return {a:atl(aid),d,am:cs.filter(c=>c.tipo==='A').length,vm:cs.filter(c=>c.tipo==='V').length,cs}}).sort((p,q)=>(q.d.susp-p.d.susp)||(q.d.y-p.d.y)||byAtl(p.a,q.a));
+ const n=nSusp(comp),zs=(regraComp(comp).zerar||[]).filter(z=>z<=hoje()).sort();
+ return `<div class="panel pad disc2"><div class="row" style="justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:8px"><div><h2 style="margin:0">Cartões e suspensões</h2><p class="muted sm" style="margin:2px 0 0">${n} amarelos suspendem${zs.length?` · amarelos zerados em ${fd(zs[zs.length-1])}`:''} · regras por competição em Ajustes${pj?` · próximo jogo: ${dow(pj.data)} ${fdd(pj.data)} x ${esc(timePT(pj.adversario))}`:' · sem próximo jogo marcado'}</p></div>
+ <div class="row"><label class="f" style="min-width:200px">Competição<select id="dcomp">${comps.map(c=>`<option ${c===comp?'selected':''}>${esc(c)}</option>`).join('')}</select></label><button class="btn" data-act="novoJulg" data-id="${esc(comp)}">+ Suspensão por julgamento</button></div></div>
+ ${lin.length?`<div class="scroll"><table><thead><tr><th>Atleta</th><th class="r">🟨 no ciclo</th><th class="r">🟨 total</th><th class="r">🟥</th><th>Para o próximo jogo</th><th>Histórico</th></tr></thead><tbody>${lin.map(o=>`<tr><td style="white-space:nowrap">${avT(o.a)}<b>${esc(nomeA(o.a))}</b></td><td class="r"><span class="ycnt">${[...Array(n)].map((_,i)=>`<i class="${i<o.d.y?'on':''}"></i>`).join('')}</span> ${o.d.y}/${n}</td><td class="r">${o.am}</td><td class="r">${o.vm||'—'}</td>
+  <td>${o.d.susp?`<span class="bdg sus">SUSPENSO</span> <span class="sm">${esc(o.d.motivo)}${o.d.tot>1?` · faltam ${o.d.pend} de ${o.d.tot}`:''}</span>`:o.d.y===n-1?'<span class="bdg pen">PENDURADO</span>':'<span class="muted sm">liberado</span>'}</td>
+  <td class="sm">${o.cs.map(c=>`<span class="dch" title="${esc(fd(c.j.data)+' x '+timePT(c.j.adversario))}">${c.tipo==='V'?'🟥':'🟨'} ${fdd(c.j.data)}</span>`).join(' ')}${S.susp.filter(x=>x.atleta===o.a.id&&(x.competicao===comp||x.competicao==='*')).map(x=>` <button class="dch dju" data-act="editJulg" data-id="${x.id}" title="Editar julgamento">⚖️ ${fdd(x.data)} · +${num(x.jogos)} jogo${num(x.jogos)===1?'':'s'}</button>`).join('')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted sm">Nenhum cartão nesta competição.</p>'}</div>`}
+function formJulg(x){const novo=!x.id;const reds=comp=>S.jogo.filter(j=>(comp==='*'||j.competicao===comp)&&(j.cartoes||[]).some(c=>c.a===x.atleta&&c.tipo==='V')&&j.data<=x.data).sort((a,b)=>b.data.localeCompare(a.data));
+ const comps=[...new Set(S.jogo.map(j=>j.competicao).filter(Boolean))];
+ const m=modal(novo?'Suspensão por julgamento':'Editar julgamento',`<div class="fg" style="grid-template-columns:1fr 1fr">
+ <label class="f w">Atleta<select id="ja"><option value="">Escolha</option>${ativos().map(a=>`<option value="${a.id}" ${a.id===x.atleta?'selected':''}>${esc((a.numero?a.numero+' · ':'')+nomeA(a))}</option>`).join('')}</select></label>
+ <label class="f">Competição<select id="jc">${comps.map(c=>`<option ${c===x.competicao?'selected':''}>${esc(c)}</option>`).join('')}<option value="*" ${x.competicao==='*'?'selected':''}>Todas as competições</option></select></label>
+ <label class="f">Data do julgamento<input type="date" id="jd" value="${x.data||hoje()}"><span class="lh">Os jogos contam a partir desta data.</span></label>
+ <label class="f">Pena total (jogos)<input type="number" min="1" id="jp" value="${x.pena||''}"></label>
+ <label class="f" id="jdw"></label>
+ <label class="f w">Motivo<input id="jm" value="${esc(x.motivo||'')}" placeholder="Ex.: STJD, art. 254-A"></label></div><div id="jres" class="ban sm" style="margin-top:10px"></div>`,`<div class="row">${novo?'':'<button class="btn g d" data-jdel>Excluir</button>'}</div><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn p" data-ok>Salvar</button></div>`,620);
+ const calc=()=>{x.atleta=$('#ja',m).value;x.competicao=$('#jc',m).value;x.data=$('#jd',m).value||hoje();const rs=x.atleta?reds(x.competicao):[];const r=rs[0];
+  $('#jdw',m).innerHTML=r?`<span style="display:flex;gap:8px;align-items:flex-start;margin-top:22px"><input type="checkbox" id="jdesc" style="width:18px;height:18px;flex:none;margin:1px 0 0" ${x.descOff?'':'checked'}> Descontar o que já foi cumprido pelo vermelho de ${fdd(r.data)} x ${esc(timePT(r.adversario))}</span>`:'';
+  const auto=r&&!x.descOff?Math.max(1,num((r.cartoes.find(c=>c.a===x.atleta&&c.tipo==='V')||{}).jogosSusp)||1):0;const pena=num($('#jp',m).value);x.pena=pena;x.desc=!!(r&&auto);x.ref=r?r.id:'';x.jogos=Math.max(0,pena-auto);
+  $('#jres',m).innerHTML=pena?`<span>${auto?`Pena de ${pena} jogo${pena===1?'':'s'} − ${auto} já cumprido${auto===1?'':'s'} pelo vermelho = <b>${x.jogos} jogo${x.jogos===1?'':'s'} a mais</b>`:`<b>${x.jogos} jogo${x.jogos===1?'':'s'} de suspensão</b>`} a partir de ${fd(x.data)}${x.competicao==='*'?' em todas as competições':` no ${esc(x.competicao)}`}.</span>`:'<span>Informe a pena total decidida no julgamento.</span>'};
+ calc();m.addEventListener('input',calc);m.addEventListener('change',e=>{if(e.target.id==='jdesc')x.descOff=!e.target.checked;calc()});
+ m.querySelector('[data-ok]').onclick=async()=>{calc();if(!x.atleta||!x.pena)return toast('Escolha o atleta e a pena.');x.motivo=$('#jm',m).value.trim();try{await DB.save('susp',x);closeModal();toast('Suspensão salva.');go()}catch(e){toast('Erro: '+(e.message||e))}};
+ const del=m.querySelector('[data-jdel]');if(del)del.onclick=async()=>{if(!confirm('Excluir este julgamento?'))return;try{await DB.del('susp',x.id);closeModal();go()}catch(e){toast('Erro: '+(e.message||e))}}}
+ACT.novoJulg=comp=>formJulg({competicao:comp||'',data:hoje()});
+ACT.editJulg=id=>{const x=S.susp.find(y=>y.id===id);if(x)formJulg(Object.assign({},x))};
 const proxJogo=(d,comp)=>S.jogo.filter(j=>j.data>=d&&!res(j)&&(!comp||j.competicao===comp)).sort((a,b)=>a.data.localeCompare(b.data)||(a.hora||'').localeCompare(b.hora||''))[0];
 const ehGol=a=>/^(gol|goleiro|gk|g|gl|goalkeeper|arq)/i.test((a&&a.posicao)||'');
 /* gols sofridos pelo goleiro no jogo: pelos minutos dos gols quando existem; senão, todos para o goleiro que mais jogou */
