@@ -13,6 +13,7 @@
 - Comparações: nova aba "Atletas escolhidos" (GPS lado a lado, em jogo por 90′ ou em treino, 14 a 120 dias).
 - PSE: página dividida em abas (Respostas do dia, Longitudinal, Carga e aguda:crônica, Gráficos).
 - Importar: lê o PDF de bem-estar em cartões do clube (Power BI): % da média, cansaço, sono, dor (PSD) e local. As notas de sono/estresse/cansaço não vêm nesse PDF, então o cartão mostra a classificação do relatório.
+- Comparações › Minutagem: as abas Elenco, Comparar atletas e Posição entre times do projeto Minutagem (sem "Último jogo"), com duas fontes: jogos lançados no sistema (qualquer competição) ou a coleta do ESPN do Brasileirão (todos os times).
 - Ajustes: bloco "Métricas e alertas" e atalhos no topo para cada seção.
 - Exemplos: observações de atletas na última sessão (aparecem no Início).
 
