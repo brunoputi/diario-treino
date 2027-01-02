@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 5.16
+- Semáforo do Início mais compacto (linhas baixas, foto menor, texto da dor completo) e GPS por variação da semana: % dos últimos 7 dias × os 7 anteriores, treinos e jogos, em várias métricas (escolhidas em Ajustes). Faixas de atenção/alerta em Ajustes (padrão 20% e 40%, para mais ou para menos).
+- Ajustes › Métricas em destaque: escolher as métricas da variação da semana (Início) e da colocação (ficha do atleta).
+- Ficha do atleta: colocação por métrica em jogo (por 90′) e em treino, com o valor dele, o do 1º colocado (nome) e a média; botão "Mesma posição" para comparar só com quem joga na posição dele; metas da semana com barra de progresso.
+- Comparações: filtro por posição em Jogos escolhidos; na aba Atleta, "Comparar com a mesma posição" e coluna do 1º colocado.
+- Metas de treino por coeficiente (no lugar de metas de jogo): meta da semana de treinos = coeficiente × maior valor em jogo ou média dos jogos do próprio atleta (jogos de 60′ ou mais), por métrica e, se quiser, por posição. Tabela da semana com % cumprido.
+- Exemplos: treinos com alta intensidade e sprint mais realistas; metas de exemplo.
+
 ## 5.15
 - Início: tabela-semáforo no lugar dos cartões (uma linha por atleta: situação, bem-estar, dor, PSE e GPS aguda:crônica, último GPS; quem tem problema sobe; "Com atenção" ou "Todos").
 - Sessões: observações por atleta (atleta, tipo e texto); aparecem no Início como "Observações para checar" no dia seguinte e na ficha do atleta.
