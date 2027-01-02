@@ -93,7 +93,8 @@ begin
       'sono', least(greatest((p_dados->>'sono')::numeric, 0), 10), 'estresse', least(greatest((p_dados->>'estresse')::numeric, 0), 10),
       'cansaco', least(greatest((p_dados->>'cansaco')::numeric, 0), 10), 'dor', least(greatest((p_dados->>'dor')::numeric, 0), 10),
       'local', left(coalesce(p_dados->>'local',''), 300), 'dores', coalesce(p_dados->'dores','[]'::jsonb),
-      'peso', p_dados->'peso', 'obs', left(coalesce(p_dados->>'obs',''), 300));
+      'peso', p_dados->'peso', 'obs', left(coalesce(p_dados->>'obs',''), 300),
+      'esc', case when (p_dados->>'esc') in ('7','10') then (p_dados->>'esc')::int else null end);
   end if;
   d := d || jsonb_build_object('trab', a->>'trab', 'fonte', 'questionário', 'atualizado', now());
   insert into registros (id, tipo, dados, atualizado) values (rid, t, d, now())
@@ -218,7 +219,7 @@ end $$;
 grant execute on function public.licenca_status(text, text) to anon, authenticated;
 
 -- 7) Versão deste arquivo (o sistema avisa em Ajustes quando o banco está desatualizado)
-create or replace function public.versao_schema() returns int language sql immutable set search_path = public as $$ select 6 $$;
+create or replace function public.versao_schema() returns int language sql immutable set search_path = public as $$ select 7 $$;
 grant execute on function public.versao_schema() to anon, authenticated;
 
 -- 8) Consulta útil: espaço usado

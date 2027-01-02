@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 5.18
+- Menu reorganizado: Hoje (Início, Calendário, Sessões, Jogos, Documentos), Atletas (Elenco, Disponibilidade, Performance, DM), Planejamento, Análise (Comparações, Minutagem, Relatórios) e Gestão (Trabalhos, Sistema mãe, Ajustes).
+- Documentos: nova tela para salvar os arquivos de cada dia (relatórios, PDFs, planilhas, fotos, vídeos e links), com busca, tipo e arquivo por dia; mostra também os arquivos das sessões do dia. Ficam no Supabase Storage, balde "midia", pasta documentos/ano/mês/dia.
+- Minutagem dentro do sistema (Comparações › Minutagem e menu Minutagem), com o desenho do projeto Minutagem: Elenco, Comparar atletas e Posição entre times. Fontes: ESPN com todas as competições do time (Brasileirão, Copa do Brasil, Libertadores, Sul-Americana, estaduais…), jogos lançados no sistema e a coleta do Brasileirão com todos os times. A busca de outro time e a importação do ESPN ficaram em "Outro time / importar".
+- Performance › Prontidão pós-jogo (24, 48 e 72 h): % de recuperação igual à planilha do clube (sono, cansaço, dor, carga do jogo, carga da semana, CK e termografia, com os mesmos pesos e faixas). CK e termografia se lançam no cartão.
+- Bem-estar: % de cansaço do dia × média dos 7 dias anteriores ("aumentado / controlado / reduzido", faixas em Ajustes), como no relatório do clube.
+- Questionário em 0–10: o sistema converte as respostas para a escala de 7 antes de comparar com os limites e com a média do atleta; não precisa mexer nas faixas. Schema v7 guarda a escala de cada resposta.
+- Ajustes em abas (Equipe e grupos, Métricas e alertas, Questionário, Aparência, Dados e acesso, Lixeira, Sobre).
+- Calendário: nomes das sessões quebram linha em vez de cortar. Sessão aberta: faixa com o GPS médio (distância, alta intensidade, sprint, m/min, vel. máx., acelerações).
+- Periodização: linhas mais limpas (título, datas e tema separados, números em etiquetas, V/E/D coloridos) e seta que gira ao abrir.
+
 ## 5.17
 - Início: o semáforo mostra só atletas aptos (DM e transição ficam numa linha abaixo, com cartão ao passar o mouse). Bem-estar com sono, estresse e cansaço em ícones; dor com o local e "N de J dias com dor"; PSE como % de variação da carga da semana (no lugar da aguda:crônica). Passar o mouse no nome abre um mini-cartão (situação, lesão e retorno, bem-estar, PSE, GPS e última observação).
 - Sessão: vários grupos por tarefa (ex.: recuperação G1 e treino G2+G3+G4); ausência puxa o motivo e a previsão de retorno da lesão ativa do DM; campos alinhados.
