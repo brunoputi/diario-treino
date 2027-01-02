@@ -1,5 +1,21 @@
 # Histórico de versões
 
+## 5.17
+- Início: o semáforo mostra só atletas aptos (DM e transição ficam numa linha abaixo, com cartão ao passar o mouse). Bem-estar com sono, estresse e cansaço em ícones; dor com o local e "N de J dias com dor"; PSE como % de variação da carga da semana (no lugar da aguda:crônica). Passar o mouse no nome abre um mini-cartão (situação, lesão e retorno, bem-estar, PSE, GPS e última observação).
+- Sessão: vários grupos por tarefa (ex.: recuperação G1 e treino G2+G3+G4); ausência puxa o motivo e a previsão de retorno da lesão ativa do DM; campos alinhados.
+- Sessões: semana inteira numa tela (sem rolagem lateral), média de GPS no cartão; ao abrir a sessão, tabela de atletas com GPS e PSE, por sessão ou por atividade, e os documentos salvos.
+- Jogos: placar com o mandante primeiro e "(casa/fora)" em todo o sistema.
+- Periodização: ciclos recolhem e expandem (o atual abre sozinho), com sessões, minutos, V/E/D, gols e lesões de cada ciclo.
+- Disponibilidade: disponíveis do dia por posição numa tela; mapa com cores mais leves, meses em cima, DM "em tratamento" e transição separados, % com 1 casa; clique no cabeçalho para ordenar (vale para as tabelas do sistema).
+- Questionário: peso, braço/antebraço/mão na frente e atrás, escala de 0–7 ou 0–10 e botão "Dor geral"; opções em Ajustes › Questionário. Cada atleta responde com o próprio nome pelo link.
+- GPS: visão em barras (uma métrica, atletas ordenados, linha da média do elenco) além da tabela; barras da semana sem texto sobreposto; calendário do seletor de dia consertado.
+- Ficha do atleta: escolher a métrica das tabelas de maiores valores (jogos e treinos).
+- Comparações: nova aba "Atletas escolhidos" (GPS lado a lado, em jogo por 90′ ou em treino, 14 a 120 dias).
+- PSE: página dividida em abas (Respostas do dia, Longitudinal, Carga e aguda:crônica, Gráficos).
+- Importar: lê o PDF de bem-estar em cartões do clube (Power BI): % da média, cansaço, sono, dor (PSD) e local. As notas de sono/estresse/cansaço não vêm nesse PDF, então o cartão mostra a classificação do relatório.
+- Ajustes: bloco "Métricas e alertas" e atalhos no topo para cada seção.
+- Exemplos: observações de atletas na última sessão (aparecem no Início).
+
 ## 5.16
 - Semáforo do Início mais compacto (linhas baixas, foto menor, texto da dor completo) e GPS por variação da semana: % dos últimos 7 dias × os 7 anteriores, treinos e jogos, em várias métricas (escolhidas em Ajustes). Faixas de atenção/alerta em Ajustes (padrão 20% e 40%, para mais ou para menos).
 - Ajustes › Métricas em destaque: escolher as métricas da variação da semana (Início) e da colocação (ficha do atleta).
