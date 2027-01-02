@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 5.15
+- Início: tabela-semáforo no lugar dos cartões (uma linha por atleta: situação, bem-estar, dor, PSE e GPS aguda:crônica, último GPS; quem tem problema sobe; "Com atenção" ou "Todos").
+- Sessões: observações por atleta (atleta, tipo e texto); aparecem no Início como "Observações para checar" no dia seguinte e na ficha do atleta.
+- Sessões: clicar no cartão abre a sessão completa para ler (tarefas com objetivo, regras, espaço, séries, GPS de cada tarefa, ausências, observações); "Editar sessão" abre o editor. Texto das tarefas sem cortes.
+- Menu: "PSE e carga" saiu (era o mesmo que Performance › PSE). Novo item "Comparações".
+- Ficha do atleta em abas (Resumo, Jogos, GPS/bem-estar/PSE, Saúde e disciplina, Observações); destaques de GPS (maior distância em jogo e em treino, velocidade máxima), colocação no grupo (jogo por 90′) e as 5 maiores distâncias em jogos e treinos.
+- Comparações: jogos escolhidos (tabela atleta × jogo, cores contra a média do próprio atleta, média do grupo, ranking), Atleta (último jogo × média, pico, grupo, colocação e meta da posição) e Metas por posição (em branco = média da posição nos últimos 12 jogos).
+- GPS de jogo e de treino no mesmo dia ficam separados nas comparações (só os arquivos marcados como jogo contam como jogo).
+- Exemplos: GPS de jogo varia por posição (goleiro corre menos, laterais e extremos têm mais alta intensidade).
+
 ## 5.14
 - Início: cartões de atenção novos (foto, selo Alerta/Atenção, uma linha por fonte com ícone e o valor em destaque); quem só está com carga abaixo da faixa vai para uma faixa compacta.
 - Sessões: cada semana numa linha só, segunda a domingo, com o jogo no dia e "folga" nos dias vazios.
